@@ -10,6 +10,7 @@ esphome:
   devices:
     - id: uzol_${uzol}
       name: "${nazov}"
+      relation: via         # samostatný hardvér, do HA ide cez túto dosku
 
 canbus:
   - id: !extend can_bus     # pridaj handler do existujúcej CAN zbernice z main-board.yaml
