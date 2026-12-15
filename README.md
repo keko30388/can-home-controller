@@ -52,6 +52,7 @@ zariadeniu môžeš v HA priradiť aj miestnosť.
 |---|---|---|
 | Tlačidlá | event | `btn1_press`, `btn1_double_press`, `btn1_hold` … `btn4_hold` |
 | Teplota | sensor | teplota z vypínača |
+| Vlhkosť | sensor | vlhkosť z vypínača |
 | Pohyb | binary_sensor | PIR |
 | Relé | switch | relé modul na CAN, stav potvrdzuje uzol |
 | CAN online | binary_sensor (diag.) | uzol sa ozval v posledných 3 min |
@@ -105,7 +106,7 @@ Entity v HA vzniknú len pre uzly uvedené v `packages:`.
 | ID | Typ | Dáta |
 |---|---|---|
 | `0x1NN` | tlačidlo | `[0]` číslo tlačidla 1–4, `[1]` akcia: 1 = press, 2 = double_press, 3 = hold |
-| `0x2NN` | teplota | `[0..1]` int16 big-endian, °C × 100 (napr. 2150 = 21,50 °C) |
+| `0x2NN` | teplota + vlhkosť | `[0..1]` teplota int16 big-endian, °C × 100 (2150 = 21,50 °C); `[2..3]` vlhkosť uint16 big-endian, % × 100 (4520 = 45,20 %), voliteľné |
 | `0x3NN` | PIR | `[0]` 0 = kľud, 1 = pohyb |
 | `0x4NN` | príkaz pre relé modul (kontrolér → uzol) | `[0]` kanál (1), `[1]` 0 = vypni, 1 = zapni |
 | `0x5NN` | stav relé modulu (uzol → kontrolér) | `[0]` kanál (1), `[1]` 0 = vypnuté, 1 = zapnuté |
@@ -145,7 +146,7 @@ Piny sa vyberajú až pri zapájaní a zadávajú sa vo `vars` v lokálnom súbo
 | Časť | vars | Čo robí na CAN |
 |---|---|---|
 | [`tlacidlo.yaml`](uzol/casti/tlacidlo.yaml) | `cislo`, `pin` | pridaj raz za každé tlačidlo; posiela `0x1NN` press / double_press / hold |
-| [`teplota-sht4x.yaml`](uzol/casti/teplota-sht4x.yaml) | `sda_pin`, `scl_pin` | posiela `0x2NN` každú minútu |
+| [`teplota-sht4x.yaml`](uzol/casti/teplota-sht4x.yaml) | `sda_pin`, `scl_pin` | posiela `0x2NN` s teplotou a vlhkosťou každú minútu |
 | [`pir.yaml`](uzol/casti/pir.yaml) | `pin` | posiela `0x3NN` pri zmene a každú minútu |
 | [`rele.yaml`](uzol/casti/rele.yaml) | `pin` | prijíma `0x4NN`, hlási `0x5NN` pri zmene a každú minútu |
 

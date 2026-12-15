@@ -1,5 +1,5 @@
 # =====================================================================
-#  Šablóna CAN uzla: NÁSTENNÝ VYPÍNAČ (4 tlačidlá + teplota)
+#  Šablóna CAN uzla: NÁSTENNÝ VYPÍNAČ (4 tlačidlá + teplota a vlhkosť)
 #  Premenné (vars) z hlavného súboru:
 #    uzol, nazov, rele_tl1, rele_tl2, rele_tl3, rele_tl4
 # =====================================================================
@@ -39,10 +39,14 @@ canbus:
                 id(vypinac_${uzol}).trigger("btn" + std::to_string(btn) + "_" + akcie[act]);
               }
 
-              // ---- teplota (0x2NN) ----
+              // ---- teplota + vlhkosť (0x2NN) ----
               else if (typ == 2 && x.size() >= 2) {
                 float t = (int16_t) ((x[0] << 8) | x[1]) / 100.0f;
                 id(teplota_${uzol}).publish_state(t);
+                if (x.size() >= 4) {
+                  float h = (uint16_t) ((x[2] << 8) | x[3]) / 100.0f;
+                  id(vlhkost_${uzol}).publish_state(h);
+                }
               }
               // ---- heartbeat (0x7NN): [major, minor, patch] = verzia firmvéru ----
               else if (typ == 7 && x.size() >= 3) {
@@ -79,6 +83,16 @@ sensor:
     device_class: temperature
     state_class: measurement
     accuracy_decimals: 1
+    update_interval: never
+
+  - platform: template
+    name: "Vlhkosť"
+    id: vlhkost_${uzol}
+    device_id: uzol_${uzol}
+    unit_of_measurement: "%"
+    device_class: humidity
+    state_class: measurement
+    accuracy_decimals: 0
     update_interval: never
 
 binary_sensor:

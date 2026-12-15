@@ -37,7 +37,7 @@ pri vypnutom napájaní má byť medzi CANH a CANL asi 60 Ω.
 | Príkaz | Čo pošle |
 |---|---|
 | `vypinac 1 2 klik` | uzol 1, tlačidlo 2, `klik` / `dvojklik` / `dlhe` |
-| `teplota 1 21.5` | teplota z uzla 1 |
+| `teplota 1 21.5 45` | teplota 21,5 °C a vlhkosť 45 % z uzla 1 (vlhkosť je voliteľná) |
 | `pir 5 pohyb` | PIR 5, `pohyb` / `klud` |
 | `rele 6 on` | relé modul 6 hlási svoj stav, `on` / `off` |
 | `prikaz 6 on` | príkaz pre skutočný relé modul 6, `on` / `off` |

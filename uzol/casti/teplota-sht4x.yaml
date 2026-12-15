@@ -1,7 +1,9 @@
 # =====================================================================
-#  Časť uzla: TEPLOTA – senzor SHT40/SHT41/SHT45 (I2C)
+#  Časť uzla: TEPLOTA + VLHKOSŤ – senzor SHT40/SHT41/SHT45 (I2C)
 #  vars:  sda_pin, scl_pin (napr. GPIO4 / GPIO5)
-#  Posiela 0x2NN [int16 big-endian, °C × 100] každú minútu
+#  Posiela 0x2NN každú minútu:
+#    [0..1] teplota  int16  big-endian, °C × 100
+#    [2..3] vlhkosť  uint16 big-endian, % × 100
 #  Tip: pri presnom meraní nechaj na uzle wifi_trvalo: "false" –
 #  zapnutá WiFi ohrieva ESP a senzor ukazuje viac.
 # =====================================================================
@@ -20,8 +22,18 @@ sensor:
       id: teplota
       name: "Teplota"
       internal: true
+    humidity:
+      id: vlhkost
+      name: "Vlhkosť"
+      internal: true
+      # SHT4x zmeria obe naraz, vlhkosť príde hneď po teplote –
+      # vtedy pošli jednu CAN správu s oboma hodnotami
       on_value:
         - lambda: |-
-            int16_t t = (int16_t) lroundf(x * 100.0f);
+            float t = id(teplota).state;
+            if (std::isnan(t) || std::isnan(x)) return;
+            int16_t  ti = (int16_t) lroundf(t * 100.0f);
+            uint16_t hi = (uint16_t) lroundf(x * 100.0f);
             id(can_bus).send_data(0x200 + ${uzol}, false, false,
-                                  {(uint8_t) (t >> 8), (uint8_t) (t & 0xFF)});
+                                  {(uint8_t) ((uint16_t) ti >> 8), (uint8_t) (ti & 0xFF),
+                                   (uint8_t) (hi >> 8), (uint8_t) (hi & 0xFF)});

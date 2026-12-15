@@ -18,6 +18,7 @@ pre{background:var(--k);border:1px solid var(--o);border-radius:6px;padding:12px
 <label data-t="vypinac">Tlačidlo<select id="tl"><option>1<option>2<option>3<option>4</select></label>
 <label data-t="vypinac">Akcia<select id="ak"><option>klik<option>dvojklik<option value="dlhe">dlhé</select></label>
 <label data-t="teplota">°C<input id="st" type="number" step="0.01" min="-55" max="125" value="21.5" required></label>
+<label data-t="teplota">Vlhkosť %<input id="vl" type="number" step="0.01" min="0" max="100" value="45"></label>
 <label data-t="pir">Stav<select id="pi"><option>pohyb<option value="klud">kľud</select></label>
 <label data-t="rele prikaz">Stav<select id="rs"><option>on<option>off</select></label>
 <label data-t="heartbeat">Verzia<input id="ve" size="8" value="1.0.0" required></label>
@@ -31,7 +32,7 @@ async function log(){if(bezi)return;bezi=true;try{const r=await fetch('/log?od='
 async function posli(p){try{await fetch('/cmd',{method:'POST',headers:{'Content-Type':'text/plain'},body:p});await log()}catch(e){pis('Tester neodpovedá, skontroluj napájanie a WiFi\n')}}
 function typ(){document.querySelectorAll('[data-t]').forEach(e=>{e.hidden=!e.dataset.t.split(' ').includes($('typ').value);e.querySelectorAll('input').forEach(i=>i.disabled=e.hidden)})}
 $('typ').onchange=typ;typ();
-$('f').onsubmit=e=>{e.preventDefault();const t=$('typ').value,v=i=>$(i).value;posli([t,v('uzol'),...({vypinac:[v('tl'),v('ak')],teplota:[v('st')],pir:[v('pi')],rele:[v('rs')],prikaz:[v('rs')],heartbeat:[v('ve')]})[t]].join(' '))};
+$('f').onsubmit=e=>{e.preventDefault();const t=$('typ').value,v=i=>$(i).value;posli([t,v('uzol'),...({vypinac:[v('tl'),v('ak')],teplota:[v('st'),v('vl')],pir:[v('pi')],rele:[v('rs')],prikaz:[v('rs')],heartbeat:[v('ve')]})[t]].join(' '))};
 $('g').onsubmit=e=>{e.preventDefault();const p=$('c').value.trim();if(!p)return;hist.push(p);hi=hist.length;$('c').value='';posli(p)};
 $('c').onkeydown=e=>{const d=e.key=='ArrowUp'?-1:e.key=='ArrowDown'?1:0;if(!d)return;e.preventDefault();hi=Math.max(0,Math.min(hist.length,hi+d));$('c').value=hist[hi]||''};
 setInterval(log,1000);log();

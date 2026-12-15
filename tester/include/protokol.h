@@ -19,7 +19,7 @@ struct CanSprava {
 
 static const char *const POMOC =
     "vypinac <uzol> <tlacidlo 1-4> [klik|dvojklik|dlhe]\n"
-    "teplota <uzol> <stupne>            napr. teplota 1 21.5\n"
+    "teplota <uzol> <stupne> [vlhkost]  napr. teplota 1 21.5 45\n"
     "pir <uzol> <pohyb|klud>            napr. pir 5 pohyb\n"
     "rele <uzol> <on|off>               rele modul hlasi svoj stav (0x5NN)\n"
     "prikaz <uzol> <on|off>             prikaz pre skutocny rele modul (0x4NN)\n"
@@ -65,7 +65,7 @@ inline bool prelozPrikaz(std::string riadok, CanSprava &s, std::string &chyba) {
 
   long uzol, n;
   if (a.size() < 2 || !cislo(a[1], 1, 15, uzol)) { chyba = "Uzol musi byt cislo 1-15"; return false; }
-  const size_t maxSlov = vyp ? 4 : 3;
+  const size_t maxSlov = (vyp || tep) ? 4 : 3;
   if (a.size() > maxSlov) { chyba = "Prilis vela hodnot, napis pomoc"; return false; }
 
   if (hb) {
@@ -105,6 +105,16 @@ inline bool prelozPrikaz(std::string riadok, CanSprava &s, std::string &chyba) {
     s.dlzka = 2;
     s.data[0] = (uint8_t) ((uint16_t) x >> 8);    // horny bajt ide prvy
     s.data[1] = (uint8_t) (x & 0xFF);
+    if (a.size() >= 4) {                          // volitelna vlhkost v %
+      std::string h = a[3];
+      for (char &c : h) if (c == ',') c = '.';
+      double vl = strtod(h.c_str(), &koniec);
+      if (*koniec != 0 || !(vl >= 0 && vl <= 100)) { chyba = "Vlhkost musi byt cislo 0 az 100"; return false; }
+      uint16_t y = (uint16_t) lround(vl * 100);   // 45.2 -> 4520
+      s.dlzka = 4;
+      s.data[2] = (uint8_t) (y >> 8);
+      s.data[3] = (uint8_t) (y & 0xFF);
+    }
   } else if (pir) {
     if (a[2] != "pohyb" && a[2] != "klud" && a[2] != "1" && a[2] != "0") { chyba = "Napis pohyb alebo klud"; return false; }
     s.id = 0x300 + uzol;
@@ -136,6 +146,9 @@ inline std::string popisSpravy(const CanSprava &s) {
   b[0] = 0;
   if (typ == 1 && s.dlzka >= 2 && s.data[1] >= 1 && s.data[1] <= 3)
     snprintf(b, sizeof b, "  vypinac %u: tlacidlo %u %s", uzol, s.data[0], akcie[s.data[1] - 1]);
+  else if (typ == 2 && s.dlzka >= 4)
+    snprintf(b, sizeof b, "  teplota %u: %.2f C, vlhkost %.2f %%", uzol, (int16_t) ((s.data[0] << 8) | s.data[1]) / 100.0,
+             (uint16_t) ((s.data[2] << 8) | s.data[3]) / 100.0);
   else if (typ == 2 && s.dlzka >= 2)
     snprintf(b, sizeof b, "  teplota %u: %.2f C", uzol, (int16_t) ((s.data[0] << 8) | s.data[1]) / 100.0);
   else if (typ == 3 && s.dlzka >= 1)
