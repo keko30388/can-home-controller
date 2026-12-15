@@ -1,0 +1,28 @@
+# =====================================================================
+#  Časť uzla: PIR SENZOR
+#  vars:  pin (napr. GPIO7)
+#  Posiela 0x3NN [0/1] pri zmene a každú minútu (aby hlavná doska po
+#  reštarte hneď vedela aktuálny stav).
+# =====================================================================
+
+binary_sensor:
+  - platform: gpio
+    id: pir
+    name: "PIR"
+    internal: true
+    device_class: motion
+    pin:
+      number: ${pin}
+      mode:
+        input: true
+    filters:
+      - delayed_off: 1s            # krátke výpadky signálu nepošlú "kľud"
+    on_state:
+      - lambda: |-
+          id(can_bus).send_data(0x300 + ${uzol}, false, false, {(uint8_t) (x ? 1 : 0)});
+
+interval:
+  - interval: 60s
+    then:
+      - lambda: |-
+          id(can_bus).send_data(0x300 + ${uzol}, false, false, {(uint8_t) (id(pir).state ? 1 : 0)});

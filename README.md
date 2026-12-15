@@ -136,6 +136,24 @@ všetko ide cez CAN a hlavnú dosku. WiFi slúži len na update firmvéru (OTA) 
 
 Keď HA uzol „objaví“ (kvôli logom má `api`), daj **Ignorovať**. Uzol nepatrí do HA ako samostatné zariadenie.
 
+### Z čoho sa uzol skladá
+
+Uzol = **základ** (`uzol/uzol-zaklad.yaml`) + **časti** podľa toho, čo je na ňom pripojené.
+Piny sa vyberajú až pri zapájaní a zadávajú sa vo `vars` v lokálnom súbore
+(vzor: [`uzol/priklad-uzol.yaml`](uzol/priklad-uzol.yaml)).
+
+| Časť | vars | Čo robí na CAN |
+|---|---|---|
+| [`tlacidlo.yaml`](uzol/casti/tlacidlo.yaml) | `cislo`, `pin` | pridaj raz za každé tlačidlo; posiela `0x1NN` klik / dvojklik / dlhé |
+| [`teplota-sht4x.yaml`](uzol/casti/teplota-sht4x.yaml) | `sda_pin`, `scl_pin` | posiela `0x2NN` každú minútu |
+| [`pir.yaml`](uzol/casti/pir.yaml) | `pin` | posiela `0x3NN` pri zmene a každú minútu |
+| [`rele.yaml`](uzol/casti/rele.yaml) | `pin` | prijíma `0x4NN`, hlási `0x5NN` pri zmene a každú minútu |
+
+Na hlavnej doske potom uzlu zodpovedá šablóna `can-vypinac.yaml` (tlačidlá + teplota),
+`can-pir.yaml` alebo `can-rele.yaml`.
+
+Piny ESP32-C3, ktorým sa radšej vyhni: GPIO2, 8, 9 (strapping), GPIO18, 19 (USB), GPIO20, 21 (sériový port).
+
 Pri každej zmene firmvéru uzla zvýš `fw_verzia` v [`uzol/uzol-zaklad.yaml`](uzol/uzol-zaklad.yaml). Verzia sa potom zobrazí v HA.
 
 ## Štruktúra repozitára
@@ -152,7 +170,8 @@ can-home-controller/
 ├── tester/                  CAN tester (PlatformIO, ESP32-S3 + CAN modul)
 ├── uzol/
 │   ├── uzol-zaklad.yaml     spoločný základ CAN uzla (CAN, heartbeat, WiFi na update)
-│   └── priklad-uzol.yaml    vzor lokálneho súboru pre uzol
+│   ├── priklad-uzol.yaml    vzor lokálneho súboru pre uzol
+│   └── casti/               tlačidlo, teplota SHT4x, PIR, relé
 ├── secrets.example.yaml     vzor secrets.yaml (bez skutočných hodnôt)
 ├── .gitignore
 └── LICENSE

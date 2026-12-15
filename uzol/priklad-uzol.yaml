@@ -2,14 +2,23 @@
 #  VZOR lokálneho súboru pre CAN uzol (ESPHome dashboard)
 #  Pre každý uzol jeden súbor, napr. /config/esphome/uzol-spalna.yaml
 #  Uprav časti označené ✏️
+#
+#  Uzol sa skladá z ČASTÍ (uzol/casti/). Pridáš len tie, ktoré má:
+#    tlacidlo.yaml       – raz za každé tlačidlo (vars: cislo, pin)
+#    teplota-sht4x.yaml  – teplotný senzor SHT4x (vars: sda_pin, scl_pin)
+#    pir.yaml            – PIR senzor (vars: pin)
+#    rele.yaml           – relé (vars: pin)
+#
+#  Piny ESP32-C3, ktorým sa radšej vyhni: GPIO2, 8, 9 (strapping),
+#  GPIO18, 19 (USB), GPIO20, 21 (sériový port pre logy).
 # =====================================================================
 
 substitutions:
   uzol: "1"                    # ✏️ číslo uzla 1–15 (rovnaké ako na hlavnej doske)
   device_name: uzol-1          # ✏️ hostname, napr. uzol-spalna
   wifi_trvalo: "true"          # ✏️ "true" počas ladenia, "false" vo finále
-  can_tx_pin: GPIO4            # ✏️ podľa tvojej dosky (KiCad)
-  can_rx_pin: GPIO5            # ✏️ podľa tvojej dosky (KiCad)
+  can_tx_pin: GPIO0            # ✏️ podľa dosky uzla (KiCad)
+  can_rx_pin: GPIO1            # ✏️ podľa dosky uzla (KiCad)
 
 packages:
   zaklad:
@@ -18,7 +27,23 @@ packages:
     refresh: 0s
     files:
       - uzol/uzol-zaklad.yaml
-  # TODO: sem pribudne typ uzla (vypínač / PIR / relé), keď budú známe piny
+
+  # ---- ✏️ časti uzla – nechaj len tie, ktoré uzol má ----------------
+  casti:
+    url: https://github.com/keko30388/can-home-controller
+    ref: main
+    refresh: 0s
+    files:
+      - path: uzol/casti/tlacidlo.yaml
+        vars: { cislo: 1, pin: GPIO3 }
+      - path: uzol/casti/tlacidlo.yaml
+        vars: { cislo: 2, pin: GPIO4 }
+      - path: uzol/casti/teplota-sht4x.yaml
+        vars: { sda_pin: GPIO6, scl_pin: GPIO7 }
+      # - path: uzol/casti/pir.yaml
+      #   vars: { pin: GPIO5 }
+      # - path: uzol/casti/rele.yaml
+      #   vars: { pin: GPIO10 }
 
 esphome:
   name: ${device_name}
