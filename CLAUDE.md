@@ -112,6 +112,16 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `uzo
 
 ## Otvorené veci
 
+- **Doska uzla (`uzol/pcb/`) – rozpracovaná.** Pevne umiestnené a zamknuté: U4 (hore, anténa pri okraji),
+  CN1 (dole), J2/J3 (vľavo). Zvyšok rozmiestňuje a ťahá **Quilter** (job „CAN-node-v1“, spustený
+  „Run Full Layout“ 16. 12. 2026). Nastavenia v Quilteri: stackup JLCPCB 2 vrstvy 6/6 mil, diferenciálne
+  páry (CAN, USB) **zmazané** (inak job padne na chýbajúci impedančný profil), Floorplanner bez regiónov
+  (s regiónmi hlásil „No floorplan satisfies all hard constraints“), šírky ciest +24V 0,4 / +5V 0,5 /
+  +3.3V 0,5 / GND 0,5 / USB_5V 0,4 mm. Quilter nevidí texty v potlači – popisy pinov J2/J3 sú preto pri
+  okraji; popisy CN1/J1 sú vo footprinte (hýbu sa so súčiastkou). Označenie (Reference) v doske nemeniť,
+  inak nesedí so schémou – na popis použiť text. DRC sa dá spustiť cez `kicad-cli pcb drc --schematic-parity`
+  (na Windows `S:\softwares\KiCad\bin\kicad-cli.exe`). Ďalej: skontrolovať výsledok Quiltera (anténa,
+  tlačidlá dostupné, všetko na vrchnej strane), DRC, potom Gerber/BOM/CPL pre JLCPCB.
 - Ethernet na hlavnej doske ešte nebol otestovaný – pri skúšaní na stole nebol
   zapojený kábel, doska bežala na záložnej WiFi (to je správne správanie). Po zapojení
   overiť: LED zelená, v HA „IP adresa Ethernet“; ak nie: LED na RJ45, port/VLAN/DHCP,

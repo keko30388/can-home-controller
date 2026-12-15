@@ -256,17 +256,23 @@ Pri každej zmene firmvéru uzla zvýš `fw_verzia` v [`uzol/uzol-zaklad.yaml`](
 ### Doska uzla (KiCad)
 
 Návrh dosky je v [`uzol/pcb/`](uzol/pcb/) (KiCad 10, otvor `CAN.kicad_pro`). Stav: **rozpracovaná**
-(schéma hotová, doska sa ešte rozmiestňuje a kreslí).
+(schéma hotová, pevné diely umiestnené, zvyšok rozmiestňuje a ťahá Quilter).
+
+Rozloženie dosky (45 × 45 mm, zaoblené rohy, všetky súčiastky hore):
+ESP32-C3-WROOM-02 je hore v strede, anténa pri hornom okraji a pod ňou je zakázaná meď (zóna `ANT`).
+Konektor CN1 je dole v strede, káble idú von spodným okrajom; zóna `Connector` drží miesto pre zástrčku.
+J2 a J3 sú pri ľavom okraji, popisy pinov sú medzi pinmi a okrajom.
 
 - **Napájanie:** 24 V zo zbernice → poistka PTC + dióda proti prepólovaniu + TVS →
   menič TPS560430 na 4,9 V → stabilizátor AMS1117 na 3,3 V.
 - **CAN:** transceiver TCAN1044V (znesie aj 24 V na CAN vodičoch), zakončenie 120 Ω cez spájkovaciu prepojku JP1
   (spojiť len na prvom a poslednom uzle vedenia). ESP32: **CAN TX = GPIO7, CAN RX = GPIO6**.
-- **Konektor zbernice CN1:** 4 piny, rozteč 3,5 mm: `1 = 24 V, 2 = GND, 3 = CANH, 4 = CANL`.
+- **Konektor zbernice CN1:** 4 piny, rozteč 3,5 mm, uhlový (DEGSON 15EDGRC, LCSC C7603438): `1 = 24 V, 2 = GND, 3 = CANH, 4 = CANL`
+  (pri pohľade zhora zľava doprava, na doske popísané `24V GND H L`).
 - **Plôšky (neosádzajú sa, 2,54 mm):**
   - J1 USB na nahrávanie: `1 = GND, 2 = D+, 3 = D-, 4 = 5 V`
   - J2 voľné GPIO: IO0, IO1, IO3, IO4, IO5, IO10, IO20, IO21
-  - J3 napájanie senzorov: `+5 V, +3,3 V, GND, GND`
+  - J3 napájanie senzorov (zhora): `1 = +3,3 V, 2 = +5 V, 3 = GND, 4 = GND`
 - **Tlačidlá:** SW1 = RESET, SW2 = BOOT (IO9).
 - **Knižnice** sú v projekte (`uzol/pcb/libs/`), takže projekt sa otvorí na hocijakom počítači.
   Diely pre JLCPCB (LCSC čísla) sú v poli *LCSC* pri súčiastkach a v `CAN.csv`.
