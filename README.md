@@ -53,6 +53,7 @@ zariadeniu môžeš v HA priradiť aj miestnosť.
 | Pohyb | binary_sensor | PIR |
 | Relé | switch | relé modul na CAN, stav potvrdzuje uzol |
 | CAN online | binary_sensor (diag.) | uzol sa ozval v posledných 3 min |
+| Firmware | text_sensor (diag.) | verzia firmvéru uzla z heartbeatu |
 
 Akcia `esphome.<device_name>_zahraj` s poľom `melodia` prehrá ľubovoľnú RTTTL melódiu, napr. `beep:d=16,o=5,b=200:c6`.
 
@@ -105,13 +106,14 @@ Entity v HA vzniknú len pre uzly uvedené v `packages:`.
 | `0x3NN` | PIR | `[0]` 0 = kľud, 1 = pohyb |
 | `0x4NN` | príkaz pre relé modul (kontrolér → uzol) | `[0]` kanál (1), `[1]` 0 = vypni, 1 = zapni |
 | `0x5NN` | stav relé modulu (uzol → kontrolér) | `[0]` kanál (1), `[1]` 0 = vypnuté, 1 = zapnuté |
-| `0x7NN` | heartbeat | ľubovoľné dáta |
+| `0x7NN` | heartbeat (uzol → kontrolér) | `[0]` major, `[1]` minor, `[2]` patch – verzia firmvéru uzla (napr. `1 2 0` = 1.2.0) |
 
 Okrem `0x4NN` posielajú všetky správy uzly. Relé modul po príkaze `0x4NN` zopne relé
 a odpovie `0x5NN` so skutočným stavom. Stav posiela aj periodicky (raz za minútu), aby
 HA vždy ukazoval realitu aj po reštarte kontroléra.
 
-Uzol je **online**, ak od neho prišla akákoľvek správa v posledných 3 minútach. Vypínačom stačí posielať teplotu raz za 30–60 s a relé modulu stav raz za minútu. Uzly bez periodických dát (PIR) by mali posielať heartbeat aspoň raz za minútu.
+Uzol je **online**, ak od neho prišla akákoľvek správa v posledných 3 minútach.
+**Každý uzol posiela heartbeat `0x7NN` hneď po štarte a potom raz za minútu.** Kontrolér z neho zobrazí verziu firmvéru uzla v HA (entita *Firmware*) a zároveň podľa neho vie, že uzol žije.
 
 ### Ako filtruje kontrolér
 

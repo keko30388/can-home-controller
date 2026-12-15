@@ -30,6 +30,12 @@ canbus:
               if (typ == 5 && x.size() >= 2 && x[0] == 1) {
                 id(can_rele_${uzol}).publish_state(x[1] != 0);
               }
+              // ---- heartbeat (0x7NN): [major, minor, patch] = verzia firmvéru ----
+              else if (typ == 7 && x.size() >= 3) {
+                char ver[16];
+                snprintf(ver, sizeof(ver), "%u.%u.%u", x[0], x[1], x[2]);
+                if (id(fw_${uzol}).state != ver) id(fw_${uzol}).publish_state(ver);
+              }
 
 switch:
   # Prepínač v HA. Nie je "optimistic": po kliknutí sa pošle príkaz na CAN
@@ -55,3 +61,11 @@ binary_sensor:
     lambda: |-
       uint32_t t = id(last_seen)[${uzol}];
       return t != 0 && (millis() - t) < ${node_timeout_ms};
+
+text_sensor:
+  - platform: template
+    name: "Firmware"
+    id: fw_${uzol}
+    device_id: uzol_${uzol}
+    icon: mdi:chip
+    entity_category: diagnostic

@@ -22,6 +22,12 @@ canbus:
               if (typ == 3 && x.size() >= 1) {
                 id(pir_${uzol}).publish_state(x[0] != 0);
               }
+              // ---- heartbeat (0x7NN): [major, minor, patch] = verzia firmvéru ----
+              else if (typ == 7 && x.size() >= 3) {
+                char ver[16];
+                snprintf(ver, sizeof(ver), "%u.%u.%u", x[0], x[1], x[2]);
+                if (id(fw_${uzol}).state != ver) id(fw_${uzol}).publish_state(ver);
+              }
 
 binary_sensor:
   - platform: template
@@ -38,3 +44,11 @@ binary_sensor:
     lambda: |-
       uint32_t t = id(last_seen)[${uzol}];
       return t != 0 && (millis() - t) < ${node_timeout_ms};
+
+text_sensor:
+  - platform: template
+    name: "Firmware"
+    id: fw_${uzol}
+    device_id: uzol_${uzol}
+    icon: mdi:chip
+    entity_category: diagnostic
