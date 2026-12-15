@@ -107,8 +107,10 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `uzo
 
 ## Otvorené veci
 
-- Ethernet na hlavnej doske sa zatiaľ nepripájal (beží na WiFi) – nevyriešené
-  (kábel / port / VLAN / DHCP; skontrolovať LED na RJ45 a log `[C][ethernet]`).
+- Ethernet na hlavnej doske ešte nebol otestovaný – pri skúšaní na stole nebol
+  zapojený kábel, doska bežala na záložnej WiFi (to je správne správanie). Po zapojení
+  overiť: LED zelená, v HA „IP adresa Ethernet“; ak nie: LED na RJ45, port/VLAN/DHCP,
+  log `[C][ethernet]`.
 - CAN TX/RX piny dosky uzla treba doplniť podľa schémy (`can_tx_pin`, `can_rx_pin`).
 - Možné rozšírenia: viackanálový relé modul (bajt „kanál“ je pripravený), využitie
   vstupov DI1–8 (napr. senzor zatopenia), spätná väzba LED na vypínače, entita
