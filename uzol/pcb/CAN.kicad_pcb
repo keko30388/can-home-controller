@@ -2222,6 +2222,50 @@
 			(layer "F.CrtYd")
 			(uuid "0a9c564f-09cb-49ee-93f4-a7e1953bb647")
 		)
+		(fp_text user "24V"
+			(at -5.25 -2.3 0)
+			(layer "F.SilkS")
+			(uuid "7e013658-56da-4f69-8cc0-11442a687525")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GND"
+			(at -1.75 -2.3 0)
+			(layer "F.SilkS")
+			(uuid "ad1aef28-a52a-4889-a79c-7657eb2bd7a8")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "H"
+			(at 1.75 -2.3 0)
+			(layer "F.SilkS")
+			(uuid "a9196d17-62a0-4b98-9654-ab63a4baf236")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "L"
+			(at 5.25 -2.3 0)
+			(layer "F.SilkS")
+			(uuid "9ecd126b-f9ef-4f94-9634-fba18a3cd491")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
 		(pad "1" thru_hole circle
 			(at -5.25 0)
 			(size 2 2)
@@ -2483,6 +2527,54 @@
 					(size 0.8 0.8)
 					(thickness 0.15)
 				)
+			)
+		)
+		(fp_text user "GND"
+			(at 1.9 0 0)
+			(layer "F.SilkS")
+			(uuid "8d4c09c3-d089-460c-9036-635680a94f87")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify left)
+			)
+		)
+		(fp_text user "D+"
+			(at 1.9 2.54 0)
+			(layer "F.SilkS")
+			(uuid "ab1e858f-0d87-4d09-9d4a-3ccb0cfe2d93")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify left)
+			)
+		)
+		(fp_text user "D-"
+			(at 1.9 5.08 0)
+			(layer "F.SilkS")
+			(uuid "9bfb2679-5278-4526-bfae-974d689df1f6")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify left)
+			)
+		)
+		(fp_text user "5V"
+			(at 1.9 7.62 0)
+			(layer "F.SilkS")
+			(uuid "059eb71c-2e07-44a9-9e11-ed4a81ffb2a0")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify left)
 			)
 		)
 		(pad "1" thru_hole rect
