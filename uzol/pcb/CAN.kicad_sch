@@ -5200,6 +5200,86 @@
 		)
 	)
 	(symbol
+		(lib_id "power:+3.3V")
+		(at 234.95 120.65 90)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0db3f641-8316-43ea-952b-501731ff40b1")
+		(property "Reference" "#PWR046"
+			(at 238.76 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 231.14 120.6499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 234.95 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 234.95 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+			(at 234.95 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1dec88d0-7b57-4d81-a70e-735923a9ae0d")
+		)
+		(instances
+			(project "CAN"
+				(path "/02a4f041-6e70-464a-ac70-5693799238b6"
+					(reference "#PWR046")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:D_Schottky")
 		(at 36.83 34.29 0)
 		(unit 1)
@@ -8538,7 +8618,7 @@
 				)
 			)
 		)
-		(property "Value" "15EDGRHC-THR-3.5-04P-13-1000A"
+		(property "Value" "15EDGRC-3.5-04P"
 			(at 53.34 29.21 0)
 			(hide yes)
 			(show_name no)
@@ -8549,7 +8629,7 @@
 				)
 			)
 		)
-		(property "Footprint" "easyeda2kicad:CONN-TH_15EDGRHC-THR-3.5-04P-13-1000A"
+		(property "Footprint" "easyeda2kicad:CONN-SMD_4P-P3.50_15EDGRC-3.5-04P-14-00A"
 			(at 53.34 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -8604,7 +8684,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C7603445"
+		(property "LCSC Part" "C7603438"
 			(at 53.34 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -8615,7 +8695,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7603445"
+		(property "LCSC" "C7603438"
 			(at 53.34 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -9017,9 +9097,8 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "RESET"
 			(at 113.03 100.33 0)
-			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9082,86 +9161,6 @@
 			(project "CAN"
 				(path "/02a4f041-6e70-464a-ac70-5693799238b6"
 					(reference "SW1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+3.3V")
-		(at 234.95 123.19 90)
-		(mirror x)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "86473ca0-5908-4dba-8014-70fd279d83ec")
-		(property "Reference" "#PWR046"
-			(at 238.76 123.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3.3V"
-			(at 231.14 123.1899 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 234.95 123.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 234.95 123.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
-			(at 234.95 123.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "493a852d-4afb-45c6-ad3d-4dd740d68dd9")
-		)
-		(instances
-			(project "CAN"
-				(path "/02a4f041-6e70-464a-ac70-5693799238b6"
-					(reference "#PWR046")
 					(unit 1)
 				)
 			)
@@ -10959,7 +10958,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 234.95 120.65 90)
+		(at 234.95 123.19 90)
 		(mirror x)
 		(unit 1)
 		(body_style 1)
@@ -10971,7 +10970,7 @@
 		(fields_autoplaced yes)
 		(uuid "c2cd6378-c70d-4bd2-befd-4f05ba5ab45e")
 		(property "Reference" "#PWR047"
-			(at 238.76 120.65 0)
+			(at 238.76 123.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10982,7 +10981,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 231.14 120.6499 90)
+			(at 231.14 123.1899 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10993,7 +10992,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 234.95 120.65 0)
+			(at 234.95 123.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11004,7 +11003,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 234.95 120.65 0)
+			(at 234.95 123.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11015,7 +11014,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 234.95 120.65 0)
+			(at 234.95 123.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12143,7 +12142,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "BOOT"
 			(at 161.29 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -12669,26 +12668,6 @@
 		)
 	)
 	(group ""
-		(uuid "8f090a6a-50f9-4842-bf47-55c6d204bb7f")
-		(members "0d4406e3-6ca8-43c3-bb93-4926f285ffa0" "11be601e-928c-4218-a414-7cb244e50e5c"
-			"1627f1b5-1660-4b31-b2ab-950ff8794dfb" "19105a83-4e54-4040-a1f5-66619090a393"
-			"1e83c37d-f197-4d36-9da7-c46ef9ceede6" "3c1ea03b-99c3-4c29-8c65-08e69cf28f3c"
-			"42ac3b3a-0b3f-4f82-8927-16e101fb0cac" "4488a9b1-bacc-4e45-b09c-07c578bbbcd5"
-			"4ad5c0d2-62dd-416a-bf44-794dd08d9af6" "55947d78-908a-4a20-b9cd-f5ffed722689"
-			"59e35a05-9061-4f7b-b948-8be58bc9e6dc" "60a169c4-1883-4d00-a50e-c29d62434e04"
-			"64aea81f-c2ef-4d20-b290-f455c8b9790a" "64ca78fb-ba20-45ce-abaf-cda0ca04e4d6"
-			"67aa0699-3242-4dac-b69e-924c8dbf6ab5" "760222f2-6edb-4ad8-8e97-98e7bbe1cadb"
-			"88c787c5-d04f-4876-9876-a18cb5803dab" "8e933454-6bf8-4fe8-91bf-66840fc9e551"
-			"916d050c-12b9-496c-9286-a94ed26893a2" "a3fa9e1e-5b70-46c6-bbcd-16b6b1e4da29"
-			"ba00132e-5166-4c6e-a51c-dbfd3041d1ef" "c32eb4fb-9328-40cd-a5fd-d97100ec268c"
-			"c33d19e3-e013-4317-b1a1-7d22d987de33" "c3d2c5b9-1178-4a15-9718-3544ddb8a6ba"
-			"c3e16aa2-2920-4710-9841-e16b50e54db3" "cd31e5ef-b00a-45f6-8b3e-12459bd75900"
-			"d13a70a6-57db-4d5a-a5fc-9d9dfa6717dd" "da695918-3d90-4a52-bd82-e988a895a85c"
-			"e2467982-6f33-44fe-bc39-4c2ea2585760" "fb05feb0-33ea-4556-a5d2-cb98fb508af7"
-			"fe58aff1-426f-4f1d-bacf-87e25da6eb17"
-		)
-	)
-	(group ""
 		(uuid "92b2bffc-1a90-44b8-a7c8-289df317d86d")
 		(members "02522a16-106c-4a58-a947-b07872cdbea7" "0f76b093-00b2-42a4-af06-7f2d2be9083c"
 			"208e8946-a6a5-4ad8-951f-95fb3c4c5c6b" "20c1abf6-988f-4e7e-b279-5f91ff07b5e7"
@@ -12736,6 +12715,26 @@
 			"e71a5d1a-a17a-49df-9343-e0d1f5f366c6" "ecfdb75d-e366-4ec3-9fcd-61578ea0b927"
 			"ef4ababd-74af-4002-8812-22969401bac0" "f451b7e5-a5fd-41d8-a6d4-42faa4f1fefb"
 			"f7b40330-cec3-4d03-9b62-be48fc710287"
+		)
+	)
+	(group ""
+		(uuid "d2f6ce70-7b75-4d6c-a280-c8305652991e")
+		(members "0d4406e3-6ca8-43c3-bb93-4926f285ffa0" "11be601e-928c-4218-a414-7cb244e50e5c"
+			"1627f1b5-1660-4b31-b2ab-950ff8794dfb" "19105a83-4e54-4040-a1f5-66619090a393"
+			"1e83c37d-f197-4d36-9da7-c46ef9ceede6" "3c1ea03b-99c3-4c29-8c65-08e69cf28f3c"
+			"42ac3b3a-0b3f-4f82-8927-16e101fb0cac" "4488a9b1-bacc-4e45-b09c-07c578bbbcd5"
+			"4ad5c0d2-62dd-416a-bf44-794dd08d9af6" "55947d78-908a-4a20-b9cd-f5ffed722689"
+			"59e35a05-9061-4f7b-b948-8be58bc9e6dc" "60a169c4-1883-4d00-a50e-c29d62434e04"
+			"64aea81f-c2ef-4d20-b290-f455c8b9790a" "64ca78fb-ba20-45ce-abaf-cda0ca04e4d6"
+			"67aa0699-3242-4dac-b69e-924c8dbf6ab5" "760222f2-6edb-4ad8-8e97-98e7bbe1cadb"
+			"88c787c5-d04f-4876-9876-a18cb5803dab" "8e933454-6bf8-4fe8-91bf-66840fc9e551"
+			"916d050c-12b9-496c-9286-a94ed26893a2" "a3fa9e1e-5b70-46c6-bbcd-16b6b1e4da29"
+			"ba00132e-5166-4c6e-a51c-dbfd3041d1ef" "c32eb4fb-9328-40cd-a5fd-d97100ec268c"
+			"c33d19e3-e013-4317-b1a1-7d22d987de33" "c3d2c5b9-1178-4a15-9718-3544ddb8a6ba"
+			"c3e16aa2-2920-4710-9841-e16b50e54db3" "cd31e5ef-b00a-45f6-8b3e-12459bd75900"
+			"d13a70a6-57db-4d5a-a5fc-9d9dfa6717dd" "da695918-3d90-4a52-bd82-e988a895a85c"
+			"e2467982-6f33-44fe-bc39-4c2ea2585760" "fb05feb0-33ea-4556-a5d2-cb98fb508af7"
+			"fe58aff1-426f-4f1d-bacf-87e25da6eb17"
 		)
 	)
 	(sheet_instances
