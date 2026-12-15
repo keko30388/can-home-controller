@@ -16,7 +16,7 @@ ESPHome konfigurácie pre smart domácnosť riadenú cez CAN zbernicu a Home Ass
 
 - Ethernet (W5500) so **záložnou WiFi**. Keď vypadne kábel, prevádzka prejde na WiFi a po obnovení sa vráti.
 - **8× relé** (cez I/O expandér TCA9554) na svetlá
-- **CAN zbernica** 125 kbit/s: príjem tlačidiel, teploty a PIR z nástenných uzlov
+- **CAN zbernica** 125 kbit/s: tlačidlá, teplota a vlhkosť, PIR a relé moduly na nástenných uzloch
 - **Priame prepojenie** tlačidlo → relé, ktoré funguje aj bez Home Assistantu
 - **Siréna / bzučiak** s vlastnými melódiami (RTTTL)
 - **RTC hodiny**, takže čas platí aj bez siete
@@ -75,23 +75,48 @@ Spoločný kód sa sťahuje z GitHubu pri každom *Install* (`refresh: 0s`). Zme
 
 ### Pridanie CAN uzla
 
-V lokálnom súbore v sekcii `packages:` skopíruj blok `vypinac_1`, `pir_5` alebo `rele_6`, premenuj ho a zmeň `uzol` a `nazov`:
+**Uzol** je jedna malá doska na CAN zbernici, napr. vypínač v spálni alebo PIR na chodbe.
+Každý uzol má svoje **číslo 1–15**, ktoré mu nastavíš v jeho firmvéri. Podľa neho hlavná
+doska pozná, od koho správa prišla.
+
+Uzly sa nastavujú v lokálnom súbore v HA, v sekcii `packages:`. **Jeden blok = jeden uzol:**
 
 ```yaml
-  vypinac_2:
+  vypinac_spalna:                    # ① ľubovoľný názov bloku (bez medzier, unikátny)
     url: https://github.com/keko30388/can-home-controller
     ref: main
     refresh: 0s
     files:
-      - path: main-board/can/can-vypinac.yaml
+      - path: main-board/can/can-vypinac.yaml   # ② typ uzla
         vars:
-          uzol: 2
-          nazov: "Obývačka"
-          rele_tl1: 3      # press na tlačidle 1 prepne relé 3
-          rele_tl2: 0      # 0 = len udalosť do HA
+          uzol: 1                    # ③ číslo uzla – musí sedieť s firmvérom uzla
+          nazov: "Spálňa"            # ④ názov zariadenia v HA
+          rele_tl1: 1                # ⑤ press na tlačidle 1 prepne relé 1
+          rele_tl2: 0                #    0 = tlačidlo nič neprepína, ide len do HA
           rele_tl3: 0
           rele_tl4: 0
 ```
+
+Riadky `url`, `ref` a `refresh` sú vždy rovnaké.
+
+| | Čo to je |
+|---|---|
+| ① | tvoja menovka bloku, nikde inde sa nezobrazuje |
+| ② | typ uzla: `can-vypinac.yaml` (tlačidlá + teplota a vlhkosť), `can-pir.yaml` alebo `can-rele.yaml`. PIR a relé majú vo `vars` len `uzol` a `nazov`. |
+| ③ | ak firmvér uzla posiela ako uzol 3, tu musí byť `uzol: 3` |
+| ④ | v HA vznikne zariadenie „Spálňa“ s entitami Tlačidlá, Teplota, Vlhkosť, CAN online… |
+| ⑤ | **priame prepojenie** tlačidla na relé 1–8 hlavnej dosky |
+
+**Priame prepojenie (`rele_tlX`)** prebieha priamo v hlavnej doske, bez Home Assistantu,
+takže svetlo z vypínača funguje aj keď HA alebo sieť nejde.
+
+- **press** prepne relé podľa `rele_tlX` (ak nie je 0) **a zároveň** pošle udalosť do HA
+- **double_press** a **hold** idú vždy len do HA, tam si na ne spravíš automatizáciu
+- všetky priame prepojenia naraz vypneš prepínačom **Lokálne ovládanie relé** v HA
+- na tlačidlo s priradeným relé nerob v HA automatizáciu na `press`, relé by sa prepli dvakrát
+
+**Pridanie uzla:** skopíruj blok, zmeň ①, ③, ④ (prípadne ⑤) a klikni *Install*.
+**Odobratie uzla:** zmaž jeho blok a klikni *Install*. Jeho entity v HA zmiznú.
 
 Entity v HA vzniknú len pre uzly uvedené v `packages:`.
 
@@ -150,12 +175,17 @@ Piny sa vyberajú až pri zapájaní a zadávajú sa vo `vars` v lokálnom súbo
 | [`pir.yaml`](uzol/casti/pir.yaml) | `pin` | posiela `0x3NN` pri zmene a každú minútu |
 | [`rele.yaml`](uzol/casti/rele.yaml) | `pin` | prijíma `0x4NN`, hlási `0x5NN` pri zmene a každú minútu |
 
-Na hlavnej doske potom uzlu zodpovedá šablóna `can-vypinac.yaml` (tlačidlá + teplota),
+Na hlavnej doske potom uzlu zodpovedá šablóna `can-vypinac.yaml` (tlačidlá + teplota a vlhkosť),
 `can-pir.yaml` alebo `can-rele.yaml`.
 
 Piny ESP32-C3, ktorým sa radšej vyhni: GPIO2, 8, 9 (strapping), GPIO18, 19 (USB), GPIO20, 21 (sériový port).
 
 Pri každej zmene firmvéru uzla zvýš `fw_verzia` v [`uzol/uzol-zaklad.yaml`](uzol/uzol-zaklad.yaml). Verzia sa potom zobrazí v HA.
+
+## CAN tester
+
+Na skúšanie hlavnej dosky bez hotových uzlov: ESP32-S3 s CAN modulom posiela správy ako
+vypínač, PIR alebo relé modul, ovládaný z PC cez web alebo USB. Návod: [`tester/README.md`](tester/README.md).
 
 ## Štruktúra repozitára
 
@@ -165,7 +195,7 @@ can-home-controller/
 │   ├── main-board.yaml      spoločný kód dosky (načíta sa z GitHubu)
 │   ├── priklad.yaml         vzor lokálneho súboru pre Home Assistant
 │   └── can/
-│       ├── can-vypinac.yaml šablóna: vypínač (4 tlačidlá + teplota)
+│       ├── can-vypinac.yaml šablóna: vypínač (4 tlačidlá + teplota a vlhkosť)
 │       ├── can-pir.yaml     šablóna: PIR senzor
 │       └── can-rele.yaml    šablóna: relé modul (ovládaný z HA)
 ├── tester/                  CAN tester (PlatformIO, ESP32-S3 + CAN modul)
