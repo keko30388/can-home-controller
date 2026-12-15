@@ -311,6 +311,7 @@ can-home-controller/
 │   ├── uzol-zaklad.yaml     spoločný základ CAN uzla (CAN, heartbeat, WiFi na update)
 │   ├── priklad-uzol.yaml    vzor lokálneho súboru pre uzol
 │   └── casti/               tlačidlo, teplota SHT4x, PIR, relé
+├── CLAUDE.md                kontext pre AI asistenta (rozhodnutia, pasce, postup)
 ├── secrets.example.yaml     vzor secrets.yaml (bez skutočných hodnôt)
 ├── .gitignore
 └── LICENSE
