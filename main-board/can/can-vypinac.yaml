@@ -5,7 +5,7 @@
 # =====================================================================
 
 canbus:
-  - id: can_bus
+  - id: !extend can_bus     # pridaj handler do existujúcej CAN zbernice z main-board.yaml
     on_frame:
       # chytí všetky správy od tohto uzla (spodný bajt ID = číslo uzla)
       - can_id: ${uzol}

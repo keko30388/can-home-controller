@@ -4,7 +4,7 @@
 # =====================================================================
 
 canbus:
-  - id: can_bus
+  - id: !extend can_bus     # pridaj handler do existujúcej CAN zbernice z main-board.yaml
     on_frame:
       - can_id: ${uzol}
         can_id_mask: 0x0FF
