@@ -5,6 +5,7 @@ ESPHome konfigurácie pre smart domácnosť riadenú cez CAN zbernicu a Home Ass
 | Priečinok | Zariadenie |
 |---|---|
 | [`main-board/`](main-board/) | Hlavný kontrolér v rozvádzači: 8× relé na svetlá, CAN zbernica pre vypínače a senzory |
+| [`tester/`](tester/) | CAN tester: z PC posiela na zbernicu správy ako vypínač, PIR alebo relé modul |
 
 ---
 
@@ -132,6 +133,7 @@ can-home-controller/
 │       ├── can-vypinac.yaml šablóna: vypínač (4 tlačidlá + teplota)
 │       ├── can-pir.yaml     šablóna: PIR senzor
 │       └── can-rele.yaml    šablóna: relé modul (ovládaný z HA)
+├── tester/                  CAN tester (PlatformIO, ESP32-S3 + CAN modul)
 ├── secrets.example.yaml     vzor secrets.yaml (bez skutočných hodnôt)
 ├── .gitignore
 └── LICENSE

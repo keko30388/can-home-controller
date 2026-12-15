@@ -1,0 +1,3 @@
+.pio/
+# obsahuje heslo WiFi
+include/nastavenia.h
