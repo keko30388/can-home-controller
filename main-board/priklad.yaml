@@ -47,6 +47,17 @@ packages:
           uzol: 5
           nazov: "PIR 5"
 
+  # príklad: samostatný relé modul na CAN (ovládaný z HA)
+  # rele_6:
+  #   url: https://github.com/keko30388/can-home-controller
+  #   ref: main
+  #   refresh: 0s
+  #   files:
+  #     - path: main-board/can/can-rele.yaml
+  #       vars:
+  #         uzol: 6
+  #         nazov: "Relé kuchyňa"
+
 esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}

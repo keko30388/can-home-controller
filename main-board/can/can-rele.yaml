@@ -1,0 +1,57 @@
+# =====================================================================
+#  Šablóna CAN uzla: RELÉ MODUL (1 relé mimo hlavnej dosky)
+#  Premenné (vars) z hlavného súboru:  uzol, nazov
+#
+#  Komunikácia:
+#    kontrolér -> uzol   0x4NN  [kanál=1, stav 0/1]   príkaz zapni/vypni
+#    uzol -> kontrolér   0x5NN  [kanál=1, stav 0/1]   skutočný stav relé
+#
+#  Uzol musí posielať 0x5NN po každej zmene a aj periodicky (napr. raz
+#  za minútu) – vtedy HA vždy ukazuje SKUTOČNÝ stav relé a zároveň to
+#  slúži ako heartbeat pre "CAN online".
+# =====================================================================
+
+# Uzol je v Home Assistante samostatné zariadenie napojené na hlavnú dosku
+esphome:
+  devices:
+    - id: uzol_${uzol}
+      name: "${nazov}"
+      relation: via         # samostatný hardvér, do HA ide cez túto dosku
+
+canbus:
+  - id: !extend can_bus     # pridaj handler do existujúcej CAN zbernice z main-board.yaml
+    on_frame:
+      - can_id: ${uzol}
+        can_id_mask: 0x0FF
+        then:
+          - lambda: |-
+              uint8_t typ = (can_id >> 8) & 0x7;
+              // ---- hlásenie stavu relé (0x5NN): [kanál, stav] ----
+              if (typ == 5 && x.size() >= 2 && x[0] == 1) {
+                id(can_rele_${uzol}).publish_state(x[1] != 0);
+              }
+
+switch:
+  # Prepínač v HA. Nie je "optimistic": po kliknutí sa pošle príkaz na CAN
+  # a stav v HA sa zmení až keď uzol potvrdí, že relé naozaj zoplo.
+  - platform: template
+    name: "Relé"
+    id: can_rele_${uzol}
+    device_id: uzol_${uzol}
+    icon: mdi:electric-switch
+    turn_on_action:
+      - lambda: |-
+          id(can_bus).send_data(0x400 + ${uzol}, false, false, {0x01, 0x01});
+    turn_off_action:
+      - lambda: |-
+          id(can_bus).send_data(0x400 + ${uzol}, false, false, {0x01, 0x00});
+
+binary_sensor:
+  - platform: template
+    name: "CAN online"
+    device_id: uzol_${uzol}
+    device_class: connectivity
+    entity_category: diagnostic
+    lambda: |-
+      uint32_t t = id(last_seen)[${uzol}];
+      return t != 0 && (millis() - t) < ${node_timeout_ms};

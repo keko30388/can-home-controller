@@ -51,6 +51,7 @@ zariadeniu môžeš v HA priradiť aj miestnosť.
 | Tlačidlá | event | `tl1_klik`, `tl1_dvojklik`, `tl1_dlhe` … `tl4_dlhe` |
 | Teplota | sensor | teplota z vypínača |
 | Pohyb | binary_sensor | PIR |
+| Relé | switch | relé modul na CAN, stav potvrdzuje uzol |
 | CAN online | binary_sensor (diag.) | uzol sa ozval v posledných 3 min |
 
 Akcia `esphome.<device_name>_zahraj` s poľom `melodia` prehrá ľubovoľnú RTTTL melódiu, napr. `beep:d=16,o=5,b=200:c6`.
@@ -69,7 +70,7 @@ Spoločný kód sa sťahuje z GitHubu pri každom *Install* (`refresh: 0s`). Zme
 
 ### Pridanie CAN uzla
 
-V lokálnom súbore v sekcii `packages:` skopíruj blok `vypinac_1` alebo `pir_5`, premenuj ho a zmeň `uzol` a `nazov`:
+V lokálnom súbore v sekcii `packages:` skopíruj blok `vypinac_1`, `pir_5` alebo `rele_6`, premenuj ho a zmeň `uzol` a `nazov`:
 
 ```yaml
   vypinac_2:
@@ -102,9 +103,15 @@ Entity v HA vzniknú len pre uzly uvedené v `packages:`.
 | `0x1NN` | tlačidlo | `[0]` číslo tlačidla 1–4, `[1]` akcia: 1 = klik, 2 = dvojklik, 3 = dlhé |
 | `0x2NN` | teplota | `[0..1]` int16 big-endian, °C × 100 (napr. 2150 = 21,50 °C) |
 | `0x3NN` | PIR | `[0]` 0 = kľud, 1 = pohyb |
+| `0x4NN` | príkaz pre relé modul (kontrolér → uzol) | `[0]` kanál (1), `[1]` 0 = vypni, 1 = zapni |
+| `0x5NN` | stav relé modulu (uzol → kontrolér) | `[0]` kanál (1), `[1]` 0 = vypnuté, 1 = zapnuté |
 | `0x7NN` | heartbeat | ľubovoľné dáta |
 
-Uzol je **online**, ak od neho prišla akákoľvek správa v posledných 3 minútach. Vypínače stačí, ak posielajú teplotu raz za 30–60 s. Uzly bez periodických dát (PIR) by mali posielať heartbeat aspoň raz za minútu.
+Okrem `0x4NN` posielajú všetky správy uzly. Relé modul po príkaze `0x4NN` zopne relé
+a odpovie `0x5NN` so skutočným stavom. Stav posiela aj periodicky (raz za minútu), aby
+HA vždy ukazoval realitu aj po reštarte kontroléra.
+
+Uzol je **online**, ak od neho prišla akákoľvek správa v posledných 3 minútach. Vypínačom stačí posielať teplotu raz za 30–60 s a relé modulu stav raz za minútu. Uzly bez periodických dát (PIR) by mali posielať heartbeat aspoň raz za minútu.
 
 ### Ako filtruje kontrolér
 
@@ -121,7 +128,8 @@ can-home-controller/
 │   ├── priklad.yaml         vzor lokálneho súboru pre Home Assistant
 │   └── can/
 │       ├── can-vypinac.yaml šablóna: vypínač (4 tlačidlá + teplota)
-│       └── can-pir.yaml     šablóna: PIR senzor
+│       ├── can-pir.yaml     šablóna: PIR senzor
+│       └── can-rele.yaml    šablóna: relé modul (ovládaný z HA)
 ├── secrets.example.yaml     vzor secrets.yaml (bez skutočných hodnôt)
 ├── .gitignore
 └── LICENSE
