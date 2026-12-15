@@ -200,6 +200,12 @@ sensor:
     name: "Uptime"
     entity_category: diagnostic
 
+  # Sila WiFi signálu – užitočné v rozvádzači za plechovými dverami
+  - platform: wifi_signal
+    name: "WiFi signál"
+    update_interval: 60s
+    entity_category: diagnostic
+
 # ---------------------------------------------------------------------
 #  RTC HODINY (PCF85063 na I2C) + synchronizácia času z Home Assistantu
 #  Po štarte sa čas prečíta z RTC, keď sa pripojí HA, RTC sa zosynchronizuje.
@@ -274,9 +280,17 @@ script:
           }
 
 text_sensor:
+  # Každé rozhranie má vlastnú IP – keď beží len jedno, druhé je "unknown"
   - platform: ethernet_info
     ip_address:
-      name: "IP adresa"
+      name: "IP adresa Ethernet"
+      entity_category: diagnostic
+  - platform: wifi_info
+    ip_address:
+      name: "IP adresa WiFi"
+      entity_category: diagnostic
+    ssid:
+      name: "WiFi sieť"
       entity_category: diagnostic
 
 button:

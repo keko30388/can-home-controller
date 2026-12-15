@@ -40,7 +40,7 @@ Aktivitu na CAN zbernici ukazujú vlastné TX/RX LEDky dosky.
 | Siréna | switch | zapnutá = pípa dookola |
 | Pípnutie | button | jedno krátke pípnutie |
 | Lokálne ovládanie relé | switch (config) | zapína/vypína priame prepojenia tlačidlo → relé |
-| IP adresa, Uptime, Reštart | diagnostika | |
+| IP adresa Ethernet / WiFi, WiFi sieť, WiFi signál, Uptime, Reštart | diagnostika | |
 
 Každý **CAN uzol je v HA samostatné zariadenie** (sub-device) s názvom z `nazov`,
 napojené na hlavnú dosku. Jeho entity sú pokope na jeho vlastnej stránke a
