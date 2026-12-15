@@ -1,0 +1,71 @@
+# =====================================================================
+#  VZOR lokálneho súboru pre Home Assistant (ESPHome dashboard)
+#  Skopíruj do /config/esphome/main-board.yaml a uprav časti označené ✏️
+#  Spoločný kód sa načíta z GitHubu – tu je len to, čo sa líši.
+# =====================================================================
+
+substitutions:
+  device_name: main-board            # ✏️ hostname (malé písmená, pomlčky)
+  friendly_name: "Main Board"        # ✏️ názov v HA
+  # node_timeout_ms: "180000"        # voliteľné: kedy je CAN uzol offline
+  # timezone: Europe/Bratislava      # voliteľné
+
+packages:
+  # ---- spoločný kód dosky (relé, CAN, siréna, RTC, LED) -------------
+  zaklad:
+    url: https://github.com/keko30388/can-home-controller
+    ref: main
+    refresh: 0s                      # pri každom Install stiahni najnovšiu verziu
+    files:
+      - main-board/main-board.yaml
+
+  # ---- CAN uzly: ✏️ tu pridávaš / odoberáš uzly ------------------------
+  #   uzol:     číslo uzla na CAN (1–15), musí sedieť s firmvérom uzla
+  #   nazov:    predpona názvov entít v HA
+  #   rele_tlX: ktoré relé prepne KLIK na tlačidle X (0 = žiadne)
+  vypinac_1:
+    url: https://github.com/keko30388/can-home-controller
+    ref: main
+    refresh: 0s
+    files:
+      - path: main-board/can/can-vypinac.yaml
+        vars:
+          uzol: 1
+          nazov: "Vypínač 1"
+          rele_tl1: 1
+          rele_tl2: 2
+          rele_tl3: 0
+          rele_tl4: 0
+
+  pir_5:
+    url: https://github.com/keko30388/can-home-controller
+    ref: main
+    refresh: 0s
+    files:
+      - path: main-board/can/can-pir.yaml
+        vars:
+          uzol: 5
+          nazov: "PIR 5"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret main_board_api_key          # ✏️ v secrets.yaml
+
+ota:
+  - platform: esphome
+    password: !secret main_board_ota_password  # ✏️ v secrets.yaml
+
+# ---- záložná WiFi (povinné – stavová LED ju používa) ----------------
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s                 # nereštartuj, keď WiFi chýba – Ethernet stačí
+
+network:
+  priority:
+    - ethernet                       # preferovaný
+    - wifi                           # záloha

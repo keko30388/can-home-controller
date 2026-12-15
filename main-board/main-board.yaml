@@ -1,0 +1,351 @@
+# =====================================================================
+#  can-home-controller / main-board
+#  Hlavný kontrolér: relé + CAN zbernica
+#  Doska: Waveshare ESP32-S3-ETH-8DI-8RO-C (ESP32-S3-WROOM-1U-N16R8)
+#  Sieť:  Ethernet (W5500) + záložná WiFi  |  CAN 125 kbit/s  |  8x relé
+#
+#  Tento súbor sa NEKOPÍRUJE – načíta sa z GitHubu ako balík (package).
+#  Lokálny súbor v Home Assistante: pozri main-board/priklad.yaml
+#
+#  STAVOVÁ LED (na doske):
+#    zelená svieti   = Ethernet + Home Assistant OK
+#    zelená bliká    = Ethernet OK, Home Assistant nepripojený
+#    modrá svieti    = záložná WiFi + Home Assistant OK
+#    modrá bliká     = záložná WiFi, Home Assistant nepripojený
+#    červená bliká   = žiadna sieť
+# =====================================================================
+
+# Predvolené hodnoty – dajú sa prepísať v substitutions lokálneho súboru
+substitutions:
+  node_timeout_ms: "180000"      # CAN uzol je "offline" po 3 min bez správy
+  timezone: Europe/Bratislava
+
+esphome:
+  min_version: 2026.8.0          # Ethernet + WiFi naraz, channel_colors pri LED
+  on_boot:
+    priority: 600
+    then:
+      - pcf85063.read_time:      # po štarte zober čas z RTC (aj bez siete)
+          id: rtc_time
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf                # W5500 (SPI Ethernet) je najlepšie podporený na ESP-IDF
+
+logger:
+  level: DEBUG                   # v logoch vidíš každú prijatú CAN správu
+
+api:
+  actions:
+    # Vlastná melódia z HA automatizácie:
+    #   akcia: esphome.<device_name>_zahraj
+    #   dáta:  melodia: "beep:d=16,o=5,b=200:c6"
+    - action: zahraj
+      variables:
+        melodia: string
+      then:
+        - rtttl.play: !lambda "return melodia;"
+
+# ---------------------------------------------------------------------
+#  ETHERNET (W5500 cez SPI) – záložná WiFi sa nastavuje v lokálnom súbore
+# ---------------------------------------------------------------------
+ethernet:
+  id: eth
+  type: W5500
+  clk_pin: GPIO15
+  mosi_pin: GPIO13
+  miso_pin: GPIO14
+  cs_pin: GPIO16
+  interrupt_pin: GPIO12
+  # reset pin W5500 nie je vyvedený na GPIO
+
+# Dva sieťové stacky naraz potrebujú viac RAM – zapneme 8 MB PSRAM na module
+psram:
+  mode: octal
+  speed: 80MHz
+
+# ---------------------------------------------------------------------
+#  I2C zbernica – na nej je TCA9554 (ovláda relé) a RTC
+# ---------------------------------------------------------------------
+i2c:
+  id: i2c_bus
+  sda: GPIO42
+  scl: GPIO41
+  frequency: 100kHz
+  scan: true
+
+pca9554:
+  - id: relay_expander     # TCA9554 je kompatibilný s PCA9554
+    address: 0x20
+
+# ---------------------------------------------------------------------
+#  RELÉ 1–8  (EXIO1..EXIO8 = piny 0..7 na TCA9554)
+#  restore_mode:
+#    RESTORE_DEFAULT_OFF = po výpadku prúdu obnoví posledný stav
+#    ALWAYS_ON           = použi pre okruhy so smart (Hue) žiarovkami
+# ---------------------------------------------------------------------
+switch:
+  - platform: gpio
+    name: "Relé 1"
+    id: relay_1
+    restore_mode: RESTORE_DEFAULT_OFF
+    pin: { pca9554: relay_expander, number: 0, mode: { output: true } }
+  - platform: gpio
+    name: "Relé 2"
+    id: relay_2
+    restore_mode: RESTORE_DEFAULT_OFF
+    pin: { pca9554: relay_expander, number: 1, mode: { output: true } }
+  - platform: gpio
+    name: "Relé 3"
+    id: relay_3
+    restore_mode: RESTORE_DEFAULT_OFF
+    pin: { pca9554: relay_expander, number: 2, mode: { output: true } }
+  - platform: gpio
+    name: "Relé 4"
+    id: relay_4
+    restore_mode: RESTORE_DEFAULT_OFF
+    pin: { pca9554: relay_expander, number: 3, mode: { output: true } }
+  - platform: gpio
+    name: "Relé 5"
+    id: relay_5
+    restore_mode: RESTORE_DEFAULT_OFF
+    pin: { pca9554: relay_expander, number: 4, mode: { output: true } }
+  - platform: gpio
+    name: "Relé 6"
+    id: relay_6
+    restore_mode: RESTORE_DEFAULT_OFF
+    pin: { pca9554: relay_expander, number: 5, mode: { output: true } }
+  - platform: gpio
+    name: "Relé 7"
+    id: relay_7
+    restore_mode: RESTORE_DEFAULT_OFF
+    pin: { pca9554: relay_expander, number: 6, mode: { output: true } }
+  - platform: gpio
+    name: "Relé 8"
+    id: relay_8
+    restore_mode: RESTORE_DEFAULT_OFF
+    pin: { pca9554: relay_expander, number: 7, mode: { output: true } }
+
+  # Hlavný vypínač priamych prepojení tlačidlo -> relé (vypneš ho, ak chceš
+  # dočasne riadiť všetko len cez HA automatizácie)
+  - platform: template
+    name: "Lokálne ovládanie relé"
+    id: lokalne_ovladanie
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+
+  # Siréna – zapnutím pípa dookola, vypnutím stíchne
+  - platform: template
+    name: "Siréna"
+    id: sirena
+    icon: mdi:alarm-light
+    optimistic: true
+    restore_mode: ALWAYS_OFF     # po reštarte nikdy nezačne sama pípať
+    on_turn_on:
+      - script.execute: sirena_slucka
+    on_turn_off:
+      - script.stop: sirena_slucka
+      - rtttl.stop:
+          id: buzzer
+
+# ---------------------------------------------------------------------
+#  Pomocné premenné
+# ---------------------------------------------------------------------
+globals:
+  # čas (millis) poslednej správy od každého uzla, index = node_id (0..15)
+  - id: last_seen
+    type: "std::array<uint32_t, 16>"
+    restore_value: false
+    initial_value: "std::array<uint32_t, 16>{}"
+
+# ---------------------------------------------------------------------
+#  CAN zbernica
+#
+#  CAN ID (11 bit) = 0xTNN   T = typ správy, NN = číslo uzla (node_id)
+#    0x1NN  tlačidlo   data[0] = číslo tlačidla (1-4)
+#                      data[1] = akcia: 1 = klik, 2 = dvojklik, 3 = dlhé
+#    0x2NN  teplota    data[0..1] = int16, big-endian, °C x 100
+#    0x3NN  PIR        data[0] = 0 kľud / 1 pohyb
+#    0x7NN  heartbeat  ľubovoľné dáta
+#
+#  Samotné uzly sa NEDEFINUJÚ tu, ale v lokálnom súbore v sekcii
+#  packages: (šablóny can/can-vypinac.yaml a can/can-pir.yaml). Každý
+#  balík si sem do on_frame pridá vlastný handler pre svoj uzol.
+# ---------------------------------------------------------------------
+canbus:
+  - platform: esp32_can
+    id: can_bus
+    tx_pin: GPIO17
+    rx_pin: GPIO18
+    can_id: 0x010          # vlastné ID kontroléra (pre budúce odosielanie)
+    bit_rate: 125KBPS
+    on_frame:
+      # --- 1) každá správa: zapíš "naposledy videný" + log -------------
+      - can_id: 0
+        can_id_mask: 0
+        then:
+          - lambda: |-
+              uint8_t node = can_id & 0xFF;
+              if (node < id(last_seen).size()) id(last_seen)[node] = millis();
+              ESP_LOGD("can", "RX id=0x%03X uzol=%u dlzka=%u",
+                       (unsigned) can_id, node, (unsigned) x.size());
+
+
+sensor:
+  - platform: uptime
+    name: "Uptime"
+    entity_category: diagnostic
+
+# ---------------------------------------------------------------------
+#  RTC HODINY (PCF85063 na I2C) + synchronizácia času z Home Assistantu
+#  Po štarte sa čas prečíta z RTC, keď sa pripojí HA, RTC sa zosynchronizuje.
+# ---------------------------------------------------------------------
+time:
+  - platform: pcf85063
+    id: rtc_time
+    address: 0x51
+    update_interval: never
+  - platform: homeassistant
+    id: ha_time
+    timezone: ${timezone}
+    on_time_sync:
+      then:
+        - pcf85063.write_time:
+            id: rtc_time
+
+# ---------------------------------------------------------------------
+#  BZUČIAK (pasívny, GPIO46) – PWM výstup + prehrávač melódií RTTTL
+# ---------------------------------------------------------------------
+output:
+  - platform: ledc
+    id: buzzer_out
+    pin:
+      number: GPIO46
+      ignore_strapping_warning: true   # bzučiak tu zapojil Waveshare, je to OK
+
+rtttl:
+  id: buzzer
+  output: buzzer_out
+  gain: 60%
+
+# ---------------------------------------------------------------------
+#  Skripty
+# ---------------------------------------------------------------------
+script:
+  # Siréna: kým je prepínač zapnutý, prehráva melódiu dookola
+  - id: sirena_slucka
+    mode: restart
+    then:
+      - while:
+          condition:
+            switch.is_on: sirena
+          then:
+            - rtttl.play:
+                id: buzzer
+                rtttl: "alarm:d=8,o=5,b=140:c6,p,c6,p,c6,p,c6,p"
+            - wait_until:
+                condition:
+                  not:
+                    rtttl.is_playing:
+                      id: buzzer
+            - delay: 50ms
+
+  # Prepne relé podľa čísla (1–8) – volajú ho balíky CAN uzlov
+  - id: prepni_rele
+    mode: queued
+    parameters:
+      cislo: int
+    then:
+      - lambda: |-
+          switch (cislo) {
+            case 1: id(relay_1).toggle(); break;
+            case 2: id(relay_2).toggle(); break;
+            case 3: id(relay_3).toggle(); break;
+            case 4: id(relay_4).toggle(); break;
+            case 5: id(relay_5).toggle(); break;
+            case 6: id(relay_6).toggle(); break;
+            case 7: id(relay_7).toggle(); break;
+            case 8: id(relay_8).toggle(); break;
+            default: ESP_LOGW("rele", "Neplatne cislo rele %d", cislo);
+          }
+
+text_sensor:
+  - platform: ethernet_info
+    ip_address:
+      name: "IP adresa"
+      entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: "Reštart"
+    entity_category: diagnostic
+
+  # Krátke pípnutie – napr. potvrdenie z automatizácie alebo test
+  - platform: template
+    name: "Pípnutie"
+    icon: mdi:bell-ring
+    on_press:
+      - rtttl.play: "beep:d=16,o=5,b=200:c6"
+
+# ---------------------------------------------------------------------
+#  STAVOVÁ RGB LED (WS2812 na GPIO38) – len čisté farby R / G / B,
+#  zmiešané farby sa na tejto LED rozpadajú na jednotlivé čipy
+#    zelená svieti     = Ethernet + Home Assistant OK
+#    zelená bliká      = Ethernet OK, Home Assistant nepripojený
+#    modrá svieti      = záložná WiFi + Home Assistant OK
+#    modrá bliká       = záložná WiFi, Home Assistant nepripojený
+#    červená bliká     = žiadna sieť
+# ---------------------------------------------------------------------
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_led
+    name: "Stavová LED"
+    internal: true           # HA ju nevidí, riadi ju len tento kód
+    pin: GPIO38
+    num_leds: 1
+    chipset: WS2812
+    channel_colors: RGB      # ak svieti zelená namiesto červenej, daj GRB
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s
+
+interval:
+  - interval: 250ms
+    then:
+      - lambda: |-
+          static uint8_t tick = 0;
+          static uint32_t last_color = 0xFFFFFFFF;
+          tick++;
+          bool blik = (tick % 4) < 2;              // pol sekundy svieti, pol nie
+
+          bool eth  = ethernet::global_eth_component->is_connected();
+          bool wifi = wifi::global_wifi_component->is_connected();
+          bool ha   = api::global_api_server->is_connected();
+
+          uint32_t color;                          // 0xRRGGBB, 0 = zhasnuté
+          if (!eth && !wifi) {
+            color = blik ? 0xFF0000 : 0;           // červená bliká
+          } else {
+            uint32_t zaklad = eth ? 0x00FF00 : 0x0000FF;   // zelená / modrá
+            color = (ha || blik) ? zaklad : 0;     // bez HA bliká
+          }
+
+          if (color == last_color) return;         // meň LED len pri zmene
+          last_color = color;
+
+          if (color == 0) {
+            auto call = id(status_led).turn_off();
+            call.set_transition_length(0);
+            call.perform();
+          } else {
+            auto call = id(status_led).turn_on();
+            call.set_rgb(((color >> 16) & 0xFF) / 255.0f,
+                         ((color >> 8) & 0xFF) / 255.0f,
+                         (color & 0xFF) / 255.0f);
+            call.set_brightness(0.3);
+            call.set_transition_length(0);
+            call.perform();
+          }

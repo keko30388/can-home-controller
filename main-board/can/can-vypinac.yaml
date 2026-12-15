@@ -1,0 +1,75 @@
+# =====================================================================
+#  Šablóna CAN uzla: NÁSTENNÝ VYPÍNAČ (4 tlačidlá + teplota)
+#  Premenné (vars) z hlavného súboru:
+#    uzol, nazov, rele_tl1, rele_tl2, rele_tl3, rele_tl4
+# =====================================================================
+
+canbus:
+  - id: can_bus
+    on_frame:
+      # chytí všetky správy od tohto uzla (spodný bajt ID = číslo uzla)
+      - can_id: ${uzol}
+        can_id_mask: 0x0FF
+        then:
+          - lambda: |-
+              uint8_t typ = (can_id >> 8) & 0x7;
+
+              // ---- tlačidlo (0x1NN) ----
+              if (typ == 1 && x.size() >= 2) {
+                uint8_t btn = x[0], act = x[1];
+                if (btn < 1 || btn > 4 || act < 1 || act > 3) {
+                  ESP_LOGW("can", "${nazov}: neplatne tlacidlo=%u akcia=%u", btn, act);
+                  return;
+                }
+                // priame prepojenie: KLIK -> relé (funguje aj bez HA)
+                if (act == 1 && id(lokalne_ovladanie).state) {
+                  const int rele[] = {0, ${rele_tl1}, ${rele_tl2}, ${rele_tl3}, ${rele_tl4}};
+                  if (rele[btn] > 0) id(prepni_rele).execute(rele[btn]);
+                }
+                // udalosť do HA (všetky akcie)
+                static const char *akcie[] = {"", "klik", "dvojklik", "dlhe"};
+                id(vypinac_${uzol}).trigger("tl" + std::to_string(btn) + "_" + akcie[act]);
+              }
+
+              // ---- teplota (0x2NN) ----
+              else if (typ == 2 && x.size() >= 2) {
+                float t = (int16_t) ((x[0] << 8) | x[1]) / 100.0f;
+                id(teplota_${uzol}).publish_state(t);
+              }
+
+event:
+  - platform: template
+    name: "${nazov} tlačidlá"
+    id: vypinac_${uzol}
+    event_types:
+      - tl1_klik
+      - tl1_dvojklik
+      - tl1_dlhe
+      - tl2_klik
+      - tl2_dvojklik
+      - tl2_dlhe
+      - tl3_klik
+      - tl3_dvojklik
+      - tl3_dlhe
+      - tl4_klik
+      - tl4_dvojklik
+      - tl4_dlhe
+
+sensor:
+  - platform: template
+    name: "${nazov} teplota"
+    id: teplota_${uzol}
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+
+binary_sensor:
+  - platform: template
+    name: "${nazov} CAN online"
+    device_class: connectivity
+    entity_category: diagnostic
+    lambda: |-
+      uint32_t t = id(last_seen)[${uzol}];
+      return t != 0 && (millis() - t) < ${node_timeout_ms};

@@ -1,0 +1,18 @@
+# Tajomstvá – NIKDY nenahrávať na GitHub
+secrets.yaml
+*secrets*.yaml
+!secrets.example.yaml
+
+# ESPHome build a cache
+.esphome/
+**/.esphome/
+.pioenvs/
+.piolibdeps/
+*.bin
+*.elf
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

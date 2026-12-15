@@ -1,0 +1,30 @@
+# =====================================================================
+#  Šablóna CAN uzla: PIR SENZOR POHYBU
+#  Premenné (vars) z hlavného súboru:  uzol, nazov
+# =====================================================================
+
+canbus:
+  - id: can_bus
+    on_frame:
+      - can_id: ${uzol}
+        can_id_mask: 0x0FF
+        then:
+          - lambda: |-
+              uint8_t typ = (can_id >> 8) & 0x7;
+              if (typ == 3 && x.size() >= 1) {
+                id(pir_${uzol}).publish_state(x[0] != 0);
+              }
+
+binary_sensor:
+  - platform: template
+    name: "${nazov} pohyb"
+    id: pir_${uzol}
+    device_class: motion
+
+  - platform: template
+    name: "${nazov} CAN online"
+    device_class: connectivity
+    entity_category: diagnostic
+    lambda: |-
+      uint32_t t = id(last_seen)[${uzol}];
+      return t != 0 && (millis() - t) < ${node_timeout_ms};

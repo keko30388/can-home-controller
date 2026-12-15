@@ -1,0 +1,127 @@
+# can-home-controller
+
+ESPHome konfigurácie pre smart domácnosť riadenú cez CAN zbernicu a Home Assistant.
+
+| Priečinok | Zariadenie |
+|---|---|
+| [`main-board/`](main-board/) | Hlavný kontrolér v rozvádzači: 8× relé na svetlá, CAN zbernica pre vypínače a senzory |
+
+---
+
+## main-board
+
+**Doska:** [Waveshare ESP32-S3-ETH-8DI-8RO-C](https://docs.waveshare.net/ESP32-S3-ETH-8DI-8RO-C/) (ESP32-S3-WROOM-1U-N16R8)
+
+- Ethernet (W5500) so **záložnou WiFi**. Keď vypadne kábel, prevádzka prejde na WiFi a po obnovení sa vráti.
+- **8× relé** (cez I/O expandér TCA9554) na svetlá
+- **CAN zbernica** 125 kbit/s: príjem tlačidiel, teploty a PIR z nástenných uzlov
+- **Priame prepojenie** tlačidlo → relé, ktoré funguje aj bez Home Assistantu
+- **Siréna / bzučiak** s vlastnými melódiami (RTTTL)
+- **RTC hodiny**, takže čas platí aj bez siete
+- **Stavová RGB LED**
+
+### Stavová LED
+
+| LED | Význam |
+|---|---|
+| 🟢 zelená svieti | Ethernet + Home Assistant OK |
+| 🟢 zelená bliká | Ethernet OK, Home Assistant nepripojený |
+| 🔵 modrá svieti | záložná WiFi + Home Assistant OK |
+| 🔵 modrá bliká | záložná WiFi, Home Assistant nepripojený |
+| 🔴 červená bliká | žiadna sieť |
+
+Aktivitu na CAN zbernici ukazujú vlastné TX/RX LEDky dosky.
+
+### Entity v Home Assistante
+
+| Entita | Typ | Popis |
+|---|---|---|
+| Relé 1–8 | switch | svetlá |
+| Siréna | switch | zapnutá = pípa dookola |
+| Pípnutie | button | jedno krátke pípnutie |
+| Lokálne ovládanie relé | switch (config) | zapína/vypína priame prepojenia tlačidlo → relé |
+| `<názov> tlačidlá` | event | `tl1_klik`, `tl1_dvojklik`, `tl1_dlhe` … `tl4_dlhe` |
+| `<názov> teplota` | sensor | teplota z vypínača |
+| `<názov> pohyb` | binary_sensor | PIR |
+| `<názov> CAN online` | binary_sensor (diag.) | uzol sa ozval v posledných 3 min |
+| IP adresa, Uptime, Reštart | diagnostika | |
+
+Akcia `esphome.<device_name>_zahraj` s poľom `melodia` prehrá ľubovoľnú RTTTL melódiu, napr. `beep:d=16,o=5,b=200:c6`.
+
+---
+
+## Inštalácia do Home Assistantu
+
+1. V ESPHome dashboarde vytvor nové zariadenie.
+2. Jeho obsah nahraď obsahom [`main-board/priklad.yaml`](main-board/priklad.yaml) a uprav riadky označené ✏️.
+3. Do `/config/esphome/secrets.yaml` doplň hodnoty podľa [`secrets.example.yaml`](secrets.example.yaml).
+4. Prvé nahratie urob cez **USB-C**, ďalšie už idú cez sieť (OTA).
+5. Home Assistant zariadenie nájde sám (*Nastavenia → Zariadenia a služby → Objavené*).
+
+Spoločný kód sa sťahuje z GitHubu pri každom *Install* (`refresh: 0s`). Zmena v repozitári sa teda do dosky dostane až vtedy, keď klikneš *Install*.
+
+### Pridanie CAN uzla
+
+V lokálnom súbore v sekcii `packages:` skopíruj blok `vypinac_1` alebo `pir_5`, premenuj ho a zmeň `uzol` a `nazov`:
+
+```yaml
+  vypinac_2:
+    url: https://github.com/keko30388/can-home-controller
+    ref: main
+    refresh: 0s
+    files:
+      - path: main-board/can/can-vypinac.yaml
+        vars:
+          uzol: 2
+          nazov: "Obývačka"
+          rele_tl1: 3      # klik na tlačidle 1 prepne relé 3
+          rele_tl2: 0      # 0 = len udalosť do HA
+          rele_tl3: 0
+          rele_tl4: 0
+```
+
+Entity v HA vzniknú len pre uzly uvedené v `packages:`.
+
+---
+
+## CAN protokol
+
+- Rýchlosť **125 kbit/s**, štandardné 11-bitové ID
+- **CAN ID = `0xTNN`**, kde **T** = typ správy, **NN** = číslo uzla (1–15)
+- Kontrolér má vlastné ID `0x010`
+
+| ID | Typ | Dáta |
+|---|---|---|
+| `0x1NN` | tlačidlo | `[0]` číslo tlačidla 1–4, `[1]` akcia: 1 = klik, 2 = dvojklik, 3 = dlhé |
+| `0x2NN` | teplota | `[0..1]` int16 big-endian, °C × 100 (napr. 2150 = 21,50 °C) |
+| `0x3NN` | PIR | `[0]` 0 = kľud, 1 = pohyb |
+| `0x7NN` | heartbeat | ľubovoľné dáta |
+
+Uzol je **online**, ak od neho prišla akákoľvek správa v posledných 3 minútach. Vypínače stačí, ak posielajú teplotu raz za 30–60 s. Uzly bez periodických dát (PIR) by mali posielať heartbeat aspoň raz za minútu.
+
+### Ako filtruje kontrolér
+
+Každá šablóna uzla počúva s `can_id: <uzol>` a `can_id_mask: 0x0FF`, teda porovnáva len **číslo uzla** a typ správy si rozlíši v kóde. Jeden handler s maskou `0` chytá všetky správy pre log a sledovanie, či je uzol online.
+
+---
+
+## Štruktúra repozitára
+
+```
+can-home-controller/
+├── main-board/
+│   ├── main-board.yaml      spoločný kód dosky (načíta sa z GitHubu)
+│   ├── priklad.yaml         vzor lokálneho súboru pre Home Assistant
+│   └── can/
+│       ├── can-vypinac.yaml šablóna: vypínač (4 tlačidlá + teplota)
+│       └── can-pir.yaml     šablóna: PIR senzor
+├── secrets.example.yaml     vzor secrets.yaml (bez skutočných hodnôt)
+├── .gitignore
+└── LICENSE
+```
+
+> ⚠️ `secrets.yaml` nikdy nenahrávaj na GitHub. `.gitignore` ho blokuje.
+
+## Licencia
+
+[MIT](LICENSE)
