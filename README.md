@@ -6,6 +6,7 @@ ESPHome konfigurácie pre smart domácnosť riadenú cez CAN zbernicu a Home Ass
 |---|---|
 | [`main-board/`](main-board/) | Hlavný kontrolér v rozvádzači: 8× relé na svetlá, CAN zbernica pre vypínače a senzory |
 | [`tester/`](tester/) | CAN tester: z PC posiela na zbernicu správy ako vypínač, PIR alebo relé modul |
+| [`uzol/`](uzol/) | Firmvér CAN uzlov (ESP32-C3) – vypínače, PIR, relé moduly |
 
 ---
 
@@ -55,6 +56,7 @@ zariadeniu môžeš v HA priradiť aj miestnosť.
 | Relé | switch | relé modul na CAN, stav potvrdzuje uzol |
 | CAN online | binary_sensor (diag.) | uzol sa ozval v posledných 3 min |
 | Firmware | text_sensor (diag.) | verzia firmvéru uzla z heartbeatu |
+| Zapnúť WiFi na update | button (config) | uzol zapne WiFi na 10 min kvôli OTA updatu a logom |
 
 Akcia `esphome.<device_name>_zahraj` s poľom `melodia` prehrá ľubovoľnú RTTTL melódiu, napr. `beep:d=16,o=5,b=200:c6`.
 
@@ -107,9 +109,10 @@ Entity v HA vzniknú len pre uzly uvedené v `packages:`.
 | `0x3NN` | PIR | `[0]` 0 = kľud, 1 = pohyb |
 | `0x4NN` | príkaz pre relé modul (kontrolér → uzol) | `[0]` kanál (1), `[1]` 0 = vypni, 1 = zapni |
 | `0x5NN` | stav relé modulu (uzol → kontrolér) | `[0]` kanál (1), `[1]` 0 = vypnuté, 1 = zapnuté |
+| `0x6NN` | servisný príkaz (kontrolér → uzol) | `[0]` príkaz: 1 = zapni WiFi, `[1]` počet minút |
 | `0x7NN` | heartbeat (uzol → kontrolér) | `[0]` major, `[1]` minor, `[2]` patch – verzia firmvéru uzla (napr. `1 2 0` = 1.2.0) |
 
-Okrem `0x4NN` posielajú všetky správy uzly. Relé modul po príkaze `0x4NN` zopne relé
+Okrem `0x4NN` a `0x6NN` posielajú všetky správy uzly. Relé modul po príkaze `0x4NN` zopne relé
 a odpovie `0x5NN` so skutočným stavom. Stav posiela aj periodicky (raz za minútu), aby
 HA vždy ukazoval realitu aj po reštarte kontroléra.
 
@@ -121,6 +124,19 @@ Uzol je **online**, ak od neho prišla akákoľvek správa v posledných 3 minú
 Každá šablóna uzla počúva s `can_id: <uzol>` a `can_id_mask: 0x0FF`, teda porovnáva len **číslo uzla** a typ správy si rozlíši v kóde. Jeden handler s maskou `0` chytá všetky správy pre log a sledovanie, či je uzol online.
 
 ---
+
+## CAN uzly (firmvér)
+
+Uzly bežia na **ESPHome** (ESP32-C3), ale do Home Assistantu sa **nepripájajú priamo** –
+všetko ide cez CAN a hlavnú dosku. WiFi slúži len na update firmvéru (OTA) a logy.
+
+- `wifi_trvalo: "true"`: WiFi stále zapnutá, update a logy kedykoľvek (vhodné na ladenie, PIR, relé)
+- `wifi_trvalo: "false"`: WiFi vypnutá, takže presnejšia teplota (ESP neohrieva senzor) a nižšia spotreba.
+  Na update stlač v HA pri uzle **Zapnúť WiFi na update**, uzol zapne WiFi na 10 minút a v ESPHome klikneš *Install*.
+
+Keď HA uzol „objaví“ (kvôli logom má `api`), daj **Ignorovať**. Uzol nepatrí do HA ako samostatné zariadenie.
+
+Pri každej zmene firmvéru uzla zvýš `fw_verzia` v [`uzol/uzol-zaklad.yaml`](uzol/uzol-zaklad.yaml). Verzia sa potom zobrazí v HA.
 
 ## Štruktúra repozitára
 
@@ -134,6 +150,9 @@ can-home-controller/
 │       ├── can-pir.yaml     šablóna: PIR senzor
 │       └── can-rele.yaml    šablóna: relé modul (ovládaný z HA)
 ├── tester/                  CAN tester (PlatformIO, ESP32-S3 + CAN modul)
+├── uzol/
+│   ├── uzol-zaklad.yaml     spoločný základ CAN uzla (CAN, heartbeat, WiFi na update)
+│   └── priklad-uzol.yaml    vzor lokálneho súboru pre uzol
 ├── secrets.example.yaml     vzor secrets.yaml (bez skutočných hodnôt)
 ├── .gitignore
 └── LICENSE

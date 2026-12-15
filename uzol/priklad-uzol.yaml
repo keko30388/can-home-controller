@@ -1,0 +1,32 @@
+# =====================================================================
+#  VZOR lokálneho súboru pre CAN uzol (ESPHome dashboard)
+#  Pre každý uzol jeden súbor, napr. /config/esphome/uzol-spalna.yaml
+#  Uprav časti označené ✏️
+# =====================================================================
+
+substitutions:
+  uzol: "1"                    # ✏️ číslo uzla 1–15 (rovnaké ako na hlavnej doske)
+  device_name: uzol-1          # ✏️ hostname, napr. uzol-spalna
+  wifi_trvalo: "true"          # ✏️ "true" počas ladenia, "false" vo finále
+  can_tx_pin: GPIO4            # ✏️ podľa tvojej dosky (KiCad)
+  can_rx_pin: GPIO5            # ✏️ podľa tvojej dosky (KiCad)
+
+packages:
+  zaklad:
+    url: https://github.com/keko30388/can-home-controller
+    ref: main
+    refresh: 0s
+    files:
+      - uzol/uzol-zaklad.yaml
+  # TODO: sem pribudne typ uzla (vypínač / PIR / relé), keď budú známe piny
+
+esphome:
+  name: ${device_name}
+
+ota:
+  - platform: esphome
+    password: !secret uzol_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password

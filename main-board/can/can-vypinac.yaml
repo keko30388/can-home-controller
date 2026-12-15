@@ -98,3 +98,14 @@ text_sensor:
     device_id: uzol_${uzol}
     icon: mdi:chip
     entity_category: diagnostic
+
+button:
+  # Servisný príkaz 0x6NN [1, minúty]: uzol zapne WiFi na update (OTA)
+  - platform: template
+    name: "Zapnúť WiFi na update"
+    device_id: uzol_${uzol}
+    icon: mdi:wifi-arrow-up-down
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(can_bus).send_data(0x600 + ${uzol}, false, false, {0x01, 10});
