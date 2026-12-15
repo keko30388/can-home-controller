@@ -20,7 +20,7 @@ binary_sensor:
       - delayed_on: 20ms           # odrušenie zákmitov kontaktu
       - delayed_off: 20ms
     on_multi_click:
-      # dvojklik – musí byť prvý, inak by ho predbehol obyčajný klik
+      # double_press – musí byť prvý, inak by ho predbehol obyčajný press
       - timing:
           - ON for at most 0.5s
           - OFF for at most 0.3s
@@ -29,13 +29,13 @@ binary_sensor:
         then:
           - lambda: |-
               id(can_bus).send_data(0x100 + ${uzol}, false, false, {${cislo}, 2});
-      # dlhé podržanie – odošle sa hneď po 0.8 s, netreba pustiť
+      # hold – odošle sa hneď po 0.8 s podržania, netreba pustiť
       - timing:
           - ON for at least 0.8s
         then:
           - lambda: |-
               id(can_bus).send_data(0x100 + ${uzol}, false, false, {${cislo}, 3});
-      # klik
+      # press
       - timing:
           - ON for at most 0.5s
           - OFF for at least 0.3s

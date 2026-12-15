@@ -18,7 +18,7 @@ struct CanSprava {
 };
 
 static const char *const POMOC =
-    "vypinac <uzol> <tlacidlo 1-4> [klik|dvojklik|dlhe]\n"
+    "vypinac <uzol> <tlacidlo 1-4> [press|double_press|hold]\n"
     "teplota <uzol> <stupne> [vlhkost]  napr. teplota 1 21.5 45\n"
     "pir <uzol> <pohyb|klud>            napr. pir 5 pohyb\n"
     "rele <uzol> <on|off>               rele modul hlasi svoj stav (0x5NN)\n"
@@ -86,10 +86,10 @@ inline bool prelozPrikaz(std::string riadok, CanSprava &s, std::string &chyba) {
   if (a.size() < 3) { chyba = "Chyba hodnota, napis pomoc"; return false; }
 
   if (vyp) {
-    const std::string akcia = a.size() > 3 ? a[3] : "klik";
-    int k = akcia == "klik" || akcia == "1" ? 1 : akcia == "dvojklik" || akcia == "2" ? 2 : akcia == "dlhe" || akcia == "3" ? 3 : 0;
+    const std::string akcia = a.size() > 3 ? a[3] : "press";
+    int k = akcia == "press" || akcia == "1" ? 1 : akcia == "double_press" || akcia == "2" ? 2 : akcia == "hold" || akcia == "3" ? 3 : 0;
     if (!cislo(a[2], 1, 4, n)) { chyba = "Tlacidlo musi byt 1-4"; return false; }
-    if (!k) { chyba = "Akcia musi byt klik, dvojklik alebo dlhe"; return false; }
+    if (!k) { chyba = "Akcia musi byt press, double_press alebo hold"; return false; }
     s.id = 0x100 + uzol;
     s.dlzka = 2;
     s.data[0] = (uint8_t) n;
@@ -131,7 +131,7 @@ inline bool prelozPrikaz(std::string riadok, CanSprava &s, std::string &chyba) {
   return true;
 }
 
-// Sprava ako citatelny text, napr. "0x101 [01 01]  vypinac 1: tlacidlo 1 klik"
+// Sprava ako citatelny text, napr. "0x101 [01 01]  vypinac 1: tlacidlo 1 press"
 inline std::string popisSpravy(const CanSprava &s) {
   char b[64];
   snprintf(b, sizeof b, "0x%03X [", (unsigned) s.id);
@@ -142,7 +142,7 @@ inline std::string popisSpravy(const CanSprava &s) {
   }
   v += "]";
   const unsigned uzol = s.id & 0xFF, typ = s.id >> 8;
-  static const char *const akcie[] = {"klik", "dvojklik", "dlhe"};
+  static const char *const akcie[] = {"press", "double_press", "hold"};
   b[0] = 0;
   if (typ == 1 && s.dlzka >= 2 && s.data[1] >= 1 && s.data[1] <= 3)
     snprintf(b, sizeof b, "  vypinac %u: tlacidlo %u %s", uzol, s.data[0], akcie[s.data[1] - 1]);

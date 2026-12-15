@@ -16,14 +16,14 @@ pre{background:var(--k);border:1px solid var(--o);border-radius:6px;padding:12px
 <form id="f"><label>Čo poslať<select id="typ"><option value="vypinac">Vypínač<option value="teplota">Teplota<option value="pir">PIR<option value="rele">Stav relé modulu<option value="prikaz">Príkaz pre relé modul<option value="heartbeat">Heartbeat</select></label>
 <label>Uzol<input id="uzol" type="number" min="1" max="15" value="1" required></label>
 <label data-t="vypinac">Tlačidlo<select id="tl"><option>1<option>2<option>3<option>4</select></label>
-<label data-t="vypinac">Akcia<select id="ak"><option>klik<option>dvojklik<option value="dlhe">dlhé</select></label>
+<label data-t="vypinac">Akcia<select id="ak"><option>press<option>double_press<option>hold</select></label>
 <label data-t="teplota">°C<input id="st" type="number" step="0.01" min="-55" max="125" value="21.5" required></label>
 <label data-t="teplota">Vlhkosť %<input id="vl" type="number" step="0.01" min="0" max="100" value="45"></label>
 <label data-t="pir">Stav<select id="pi"><option>pohyb<option value="klud">kľud</select></label>
 <label data-t="rele prikaz">Stav<select id="rs"><option>on<option>off</select></label>
 <label data-t="heartbeat">Verzia<input id="ve" size="8" value="1.0.0" required></label>
 <button>Poslať</button></form>
-<form id="g"><input id="c" aria-label="Príkaz" placeholder="vypinac 1 2 klik" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Odoslať príkaz</button></form>
+<form id="g"><input id="c" aria-label="Príkaz" placeholder="vypinac 1 2 press" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Odoslať príkaz</button></form>
 <pre id="l" aria-live="polite"></pre>
 <script>
 const $=i=>document.getElementById(i),hist=[];let od=0,hi=0,bezi=false;

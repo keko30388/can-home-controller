@@ -167,7 +167,7 @@ globals:
 #
 #  CAN ID (11 bit) = 0xTNN   T = typ správy, NN = číslo uzla (node_id)
 #    0x1NN  tlačidlo   data[0] = číslo tlačidla (1-4)
-#                      data[1] = akcia: 1 = klik, 2 = dvojklik, 3 = dlhé
+#                      data[1] = akcia: 1 = press, 2 = double_press, 3 = hold
 #    0x2NN  teplota    data[0..1] = int16, big-endian, °C x 100
 #    0x3NN  PIR        data[0] = 0 kľud / 1 pohyb
 #    0x7NN  heartbeat  ľubovoľné dáta
