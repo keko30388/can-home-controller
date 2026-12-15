@@ -7761,7 +7761,7 @@
 		(at 54.785 99.345)
 		(descr "SMD Solder Jumper, 1x1.5mm, rounded Pads, 0.3mm gap, open")
 		(tags "solder jumper open")
-		(property "Reference" "120Ω"
+		(property "Reference" "JP1"
 			(at 0 -1.8 0)
 			(layer "F.SilkS")
 			(uuid "1c874ead-108f-4ea8-85b9-051d87df0eae")
