@@ -19,10 +19,10 @@ binary_sensor:
       - delayed_off: 1s            # krátke výpadky signálu nepošlú "kľud"
     on_state:
       - lambda: |-
-          id(can_bus).send_data(0x300 + ${uzol}, false, false, {(uint8_t) (x ? 1 : 0)});
+          id(can_bus).send_data(0x300 + ${node}, false, false, {(uint8_t) (x ? 1 : 0)});
 
 interval:
   - interval: 60s
     then:
       - lambda: |-
-          id(can_bus).send_data(0x300 + ${uzol}, false, false, {(uint8_t) (id(pir).state ? 1 : 0)});
+          id(can_bus).send_data(0x300 + ${node}, false, false, {(uint8_t) (id(pir).state ? 1 : 0)});

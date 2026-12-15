@@ -12,16 +12,16 @@ nástenné vypínače a senzory sú na **CAN zbernici**. Všetko je v **ESPHome*
 - **Hlavná doska** (`main-board/`): Waveshare ESP32-S3-ETH-8DI-8RO-C v rozvádzači.
   Jediné zariadenie pripojené do HA (Ethernet, záloha WiFi). 8 relé na svetlá,
   CAN, bzučiak (siréna), RTC, stavová WS2812 LED.
-- **CAN uzly** (`uzol/`): vlastná doska s ESP32-C3-WROOM-02-N4, CAN transceiver
+- **CAN uzly** (`node/`): vlastná doska s ESP32-C3-WROOM-02-N4, CAN transceiver
   odolný voči 24 V, napájanie 24 V, odnímateľné 3,5 mm svorkovnice. Navrhnutá
   v KiCade na osadenie v JLCPCB. Jedna univerzálna doska pre vypínač / teplotu / PIR /
   relé. GPIO sa vyberajú až pri zapájaní (sú voľné), preto sú piny vo `vars`.
-  CAN je na doske napevno: TX = GPIO7, RX = GPIO6. KiCad návrh je v `uzol/pcb/`.
+  CAN je na doske napevno: TX = GPIO7, RX = GPIO6. KiCad návrh je v `node/pcb/`.
 - **CAN tester** (`tester/`): PlatformIO, ESP32-S3 + CAN modul, posiela správy ako
   uzly, ovládaný z PC (web/USB). Vznikol v inom chate.
 - Konfigurácia sa nasadzuje v **5 rôznych inštaláciách HA**. Preto je spoločný kód
   na GitHube (remote packages) a v každom HA je len krátky lokálny súbor
-  (`main-board/priklad.yaml`, `uzol/priklad-uzol.yaml`).
+  (`main-board/example.yaml`, `node/example-node.yaml`).
 
 ## CAN protokol (záväzný, zmeny len so súhlasom)
 
@@ -38,28 +38,28 @@ nástenné vypínače a senzory sú na **CAN zbernici**. Všetko je v **ESPHome*
 | 0x7NN | uzol→doska | [major, minor, patch] heartbeat po štarte a každú minútu |
 
 Uzol je online, ak prišla akákoľvek správa za `node_timeout_ms` (predvolene 180 s).
-Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `uzol/casti/`,
-`tester/include/protokol.h` (+ `stranka.h`, `tester/README.md`) a README.
+Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `node/parts/`,
+`tester/include/protocol.h` (+ `page.h`, `tester/README.md`) a README.
 
 ## Architektúra konfigurácie
 
 - `main-board/main-board.yaml` – spoločný kód dosky (bez `name`, `api` kľúča, `ota`, `wifi`).
 - `main-board/can/can-*.yaml` – šablóny uzlov na strane dosky. Každá:
-  - pridá sub-device `uzol_${uzol}` s `relation: via`,
-  - pridá handler cez `canbus: - id: !extend can_bus` s `can_id: ${uzol}`, `can_id_mask: 0x0FF`,
+  - pridá sub-device `node_${node}` s `relation: via`,
+  - pridá handler cez `canbus: - id: !extend can_bus` s `can_id: ${node}`, `can_id_mask: 0x0FF`,
   - entity majú krátke mená („Teplota“) + `device_id`.
-- `uzol/uzol-zaklad.yaml` + `uzol/casti/*.yaml` – firmvér uzla skladaný z častí.
+- `node/node-base.yaml` + `node/parts/*.yaml` – firmvér uzla skladaný z častí.
 - Lokálne súbory v HA obsahujú: `substitutions`, `packages` (url GitHubu, `refresh: 0s`),
   `esphome: name`, `api` kľúč, `ota`, `wifi` (+ `network: priority` pri hlavnej doske).
   `!secret` dávame **len do lokálnych súborov**, nie do remote packages.
 
 ## Dôležité rozhodnutia a prečo
 
-- **Priame prepojenie tlačidlo→relé** (`rele_tlX`) beží v hlavnej doske, aby svetlá
+- **Priame prepojenie tlačidlo→relé** (`relay_btnX`) beží v hlavnej doske, aby svetlá
   fungovali bez HA. Platí len pre `press`; `double_press`/`hold` idú len do HA.
   Hlavný vypínač: switch „Lokálne ovládanie relé“.
 - **Relé modul na CAN** nie je optimistic – stav v HA sa mení až po potvrdení `0x5NN`.
-- **WiFi na uzloch** len na OTA/logy. `wifi_trvalo` per uzol: `true` = stále, `false` =
+- **WiFi na uzloch** len na OTA/logy. `wifi_always_on` per uzol: `true` = stále, `false` =
   zapne ju servisný príkaz z HA (tlačidlo „Zapnúť WiFi na update“) na 10 min.
   Dôvod: WiFi ohrieva ESP a skresľuje teplotu vo vypínači. Uzol má `api` len kvôli logom
   (`reboot_timeout: 0s`), v HA sa „objavený“ uzol ignoruje.
@@ -69,8 +69,10 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `uzo
   CAN aktivitu neukazuje – doska má vlastné TX/RX LED.
 - **Hlavná doska: Ethernet + záložná WiFi** cez `network: priority` (vyžaduje ESPHome ≥ 2026.8).
 - **Uzly ako sub-devices** v HA (vlastné kolónky v HA vytvoriť nejde, toto je náhrada).
-- **Názvy akcií po anglicky** (`btn1_press`, `btn1_double_press`, `btn1_hold`); ostatné
-  názvy, komentáre a dokumentácia po slovensky.
+- **Identifikátory po anglicky:** názvy súborov a priečinkov, premenné, `id`, substitutions, vars,
+  skripty, akcie (`btn1_press`…), C++ premenné v testeri (od verzie 2.0.0, majiteľ to tak chce
+  vždy). Po slovensky zostávajú: komentáre, README, názvy entít v HA (`name:`), texty v logoch
+  a textové príkazy testera (`vypinac`, `teplota`…).
 - 8 relé stačí (4 stropy + závesné nad barom); žalúzie, radiátor a ventilátor sa na
   túto dosku nerátajú. Väčšina svetiel sú Hue → ich relé `ALWAYS_ON`.
 - Repo je verejné; žiadne tajomstvá (chráni `.gitignore`), názvy miestností sú len lokálne.
@@ -100,10 +102,10 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `uzo
 - **Nemeniť veci, o ktoré nežiadal**, bez opýtania (napr. nenahrádzať premenné, nemeniť
   predvolené hodnoty potichu). Navrhnúť, opýtať sa, potom spraviť.
 - Odkazy na produkty len zo **slovenských obchodov**.
-- **Pri každej zmene kódu hlavnej dosky zvýš `fw_verzia` v `main-board/main-board.yaml`
+- **Pri každej zmene kódu hlavnej dosky zvýš `fw_version` v `main-board/main-board.yaml`
   a rovnaké číslo zapíš do `VERSION`** (semver: patch oprava, minor funkcia, major
-  zmena vyžadujúca úpravu lokálnych súborov). Pri zmene firmvéru uzlov zvýš `fw_verzia`
-  v `uzol/uzol-zaklad.yaml`. Doska porovnáva svoju verziu s `VERSION` na GitHube.
+  zmena vyžadujúca úpravu lokálnych súborov). Pri zmene firmvéru uzlov zvýš `fw_version`
+  v `node/node-base.yaml`. Doska porovnáva svoju verziu s `VERSION` na GitHube.
 - Zmeny robiť priamo v repozitári, commit správy po slovensky, push na `main`.
   **README aktualizovať spolu s kódom** – má byť zrozumiteľné aj po 10 rokoch.
 - Pred pushom `git fetch` – v repozitári môže pracovať aj iný chat (napr. tester).
@@ -112,7 +114,7 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `uzo
 
 ## Otvorené veci
 
-- **Doska uzla (`uzol/pcb/`) – rozpracovaná.** Pevne umiestnené a zamknuté: U4 (hore, anténa pri okraji),
+- **Doska uzla (`node/pcb/`) – rozpracovaná.** Pevne umiestnené a zamknuté: U4 (hore, anténa pri okraji),
   CN1 (dole), J2/J3 (vľavo). Zvyšok rozmiestňuje a ťahá **Quilter** (job „CAN-node-v1“, spustený
   „Run Full Layout“ 16. 12. 2026). Nastavenia v Quilteri: stackup JLCPCB 2 vrstvy 6/6 mil, diferenciálne
   páry (CAN, USB) **zmazané** (inak job padne na chýbajúci impedančný profil), Floorplanner bez regiónov

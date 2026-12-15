@@ -1,65 +1,65 @@
 # =====================================================================
 #  Šablóna CAN uzla: NÁSTENNÝ VYPÍNAČ (4 tlačidlá + teplota a vlhkosť)
 #  Premenné (vars) z hlavného súboru:
-#    uzol, nazov, rele_tl1, rele_tl2, rele_tl3, rele_tl4
+#    node, node_name, relay_btn1, relay_btn2, relay_btn3, relay_btn4
 # =====================================================================
 
 # Každý uzol je v Home Assistante samostatné zariadenie (sub-device),
 # napojené na hlavnú dosku – entity uzla sú tak pekne pokope.
 esphome:
   devices:
-    - id: uzol_${uzol}
-      name: "${nazov}"
+    - id: node_${node}
+      name: "${node_name}"
       relation: via         # samostatný hardvér, do HA ide cez túto dosku
 
 canbus:
   - id: !extend can_bus     # pridaj handler do existujúcej CAN zbernice z main-board.yaml
     on_frame:
       # chytí všetky správy od tohto uzla (spodný bajt ID = číslo uzla)
-      - can_id: ${uzol}
+      - can_id: ${node}
         can_id_mask: 0x0FF
         then:
           - lambda: |-
-              uint8_t typ = (can_id >> 8) & 0x7;
+              uint8_t type = (can_id >> 8) & 0x7;
 
               // ---- tlačidlo (0x1NN) ----
-              if (typ == 1 && x.size() >= 2) {
+              if (type == 1 && x.size() >= 2) {
                 uint8_t btn = x[0], act = x[1];
                 if (btn < 1 || btn > 4 || act < 1 || act > 3) {
-                  ESP_LOGW("can", "${nazov}: neplatne tlacidlo=%u akcia=%u", btn, act);
+                  ESP_LOGW("can", "${node_name}: neplatne tlacidlo=%u akcia=%u", btn, act);
                   return;
                 }
                 // priame prepojenie: PRESS -> relé (funguje aj bez HA)
-                if (act == 1 && id(lokalne_ovladanie).state) {
-                  const int rele[] = {0, ${rele_tl1}, ${rele_tl2}, ${rele_tl3}, ${rele_tl4}};
-                  if (rele[btn] > 0) id(prepni_rele).execute(rele[btn]);
+                if (act == 1 && id(local_control).state) {
+                  const int relays[] = {0, ${relay_btn1}, ${relay_btn2}, ${relay_btn3}, ${relay_btn4}};
+                  if (relays[btn] > 0) id(toggle_relay).execute(relays[btn]);
                 }
                 // udalosť do HA (všetky akcie)
-                static const char *akcie[] = {"", "press", "double_press", "hold"};
-                id(vypinac_${uzol}).trigger("btn" + std::to_string(btn) + "_" + akcie[act]);
+                static const char *actions[] = {"", "press", "double_press", "hold"};
+                id(buttons_${node}).trigger("btn" + std::to_string(btn) + "_" + actions[act]);
               }
 
               // ---- teplota + vlhkosť (0x2NN) ----
-              else if (typ == 2 && x.size() >= 2) {
+              else if (type == 2 && x.size() >= 2) {
                 float t = (int16_t) ((x[0] << 8) | x[1]) / 100.0f;
-                id(teplota_${uzol}).publish_state(t);
+                id(temperature_${node}).publish_state(t);
                 if (x.size() >= 4) {
                   float h = (uint16_t) ((x[2] << 8) | x[3]) / 100.0f;
-                  id(vlhkost_${uzol}).publish_state(h);
+                  id(humidity_${node}).publish_state(h);
                 }
               }
               // ---- heartbeat (0x7NN): [major, minor, patch] = verzia firmvéru ----
-              else if (typ == 7 && x.size() >= 3) {
+              else if (type == 7 && x.size() >= 3) {
                 char ver[16];
                 snprintf(ver, sizeof(ver), "%u.%u.%u", x[0], x[1], x[2]);
-                if (id(fw_${uzol}).state != ver) id(fw_${uzol}).publish_state(ver);
+                if (id(fw_${node}).state != ver) id(fw_${node}).publish_state(ver);
               }
 
 event:
   - platform: template
     name: "Tlačidlá"
-    device_id: uzol_${uzol}
-    id: vypinac_${uzol}
+    device_id: node_${node}
+    id: buttons_${node}
     event_types:
       - btn1_press
       - btn1_double_press
@@ -77,8 +77,8 @@ event:
 sensor:
   - platform: template
     name: "Teplota"
-    device_id: uzol_${uzol}
-    id: teplota_${uzol}
+    device_id: node_${node}
+    id: temperature_${node}
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
@@ -87,8 +87,8 @@ sensor:
 
   - platform: template
     name: "Vlhkosť"
-    id: vlhkost_${uzol}
-    device_id: uzol_${uzol}
+    id: humidity_${node}
+    device_id: node_${node}
     unit_of_measurement: "%"
     device_class: humidity
     state_class: measurement
@@ -98,18 +98,18 @@ sensor:
 binary_sensor:
   - platform: template
     name: "CAN online"
-    device_id: uzol_${uzol}
+    device_id: node_${node}
     device_class: connectivity
     entity_category: diagnostic
     lambda: |-
-      uint32_t t = id(last_seen)[${uzol}];
+      uint32_t t = id(last_seen)[${node}];
       return t != 0 && (millis() - t) < ${node_timeout_ms};
 
 text_sensor:
   - platform: template
     name: "Firmware"
-    id: fw_${uzol}
-    device_id: uzol_${uzol}
+    id: fw_${node}
+    device_id: node_${node}
     icon: mdi:chip
     entity_category: diagnostic
 
@@ -117,9 +117,9 @@ button:
   # Servisný príkaz 0x6NN [1, minúty]: uzol zapne WiFi na update (OTA)
   - platform: template
     name: "Zapnúť WiFi na update"
-    device_id: uzol_${uzol}
+    device_id: node_${node}
     icon: mdi:wifi-arrow-up-down
     entity_category: config
     on_press:
       - lambda: |-
-          id(can_bus).send_data(0x600 + ${uzol}, false, false, {0x01, 10});
+          id(can_bus).send_data(0x600 + ${node}, false, false, {0x01, 10});

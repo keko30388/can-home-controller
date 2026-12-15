@@ -1,55 +1,55 @@
 # =====================================================================
 #  Šablóna CAN uzla: PIR SENZOR POHYBU
-#  Premenné (vars) z hlavného súboru:  uzol, nazov
+#  Premenné (vars) z hlavného súboru:  node, node_name
 # =====================================================================
 
 # Každý uzol je v Home Assistante samostatné zariadenie (sub-device),
 # napojené na hlavnú dosku – entity uzla sú tak pekne pokope.
 esphome:
   devices:
-    - id: uzol_${uzol}
-      name: "${nazov}"
+    - id: node_${node}
+      name: "${node_name}"
       relation: via         # samostatný hardvér, do HA ide cez túto dosku
 
 canbus:
   - id: !extend can_bus     # pridaj handler do existujúcej CAN zbernice z main-board.yaml
     on_frame:
-      - can_id: ${uzol}
+      - can_id: ${node}
         can_id_mask: 0x0FF
         then:
           - lambda: |-
-              uint8_t typ = (can_id >> 8) & 0x7;
-              if (typ == 3 && x.size() >= 1) {
-                id(pir_${uzol}).publish_state(x[0] != 0);
+              uint8_t type = (can_id >> 8) & 0x7;
+              if (type == 3 && x.size() >= 1) {
+                id(pir_${node}).publish_state(x[0] != 0);
               }
               // ---- heartbeat (0x7NN): [major, minor, patch] = verzia firmvéru ----
-              else if (typ == 7 && x.size() >= 3) {
+              else if (type == 7 && x.size() >= 3) {
                 char ver[16];
                 snprintf(ver, sizeof(ver), "%u.%u.%u", x[0], x[1], x[2]);
-                if (id(fw_${uzol}).state != ver) id(fw_${uzol}).publish_state(ver);
+                if (id(fw_${node}).state != ver) id(fw_${node}).publish_state(ver);
               }
 
 binary_sensor:
   - platform: template
     name: "Pohyb"
-    device_id: uzol_${uzol}
-    id: pir_${uzol}
+    device_id: node_${node}
+    id: pir_${node}
     device_class: motion
 
   - platform: template
     name: "CAN online"
-    device_id: uzol_${uzol}
+    device_id: node_${node}
     device_class: connectivity
     entity_category: diagnostic
     lambda: |-
-      uint32_t t = id(last_seen)[${uzol}];
+      uint32_t t = id(last_seen)[${node}];
       return t != 0 && (millis() - t) < ${node_timeout_ms};
 
 text_sensor:
   - platform: template
     name: "Firmware"
-    id: fw_${uzol}
-    device_id: uzol_${uzol}
+    id: fw_${node}
+    device_id: node_${node}
     icon: mdi:chip
     entity_category: diagnostic
 
@@ -57,9 +57,9 @@ button:
   # Servisný príkaz 0x6NN [1, minúty]: uzol zapne WiFi na update (OTA)
   - platform: template
     name: "Zapnúť WiFi na update"
-    device_id: uzol_${uzol}
+    device_id: node_${node}
     icon: mdi:wifi-arrow-up-down
     entity_category: config
     on_press:
       - lambda: |-
-          id(can_bus).send_data(0x600 + ${uzol}, false, false, {0x01, 10});
+          id(can_bus).send_data(0x600 + ${node}, false, false, {0x01, 10});

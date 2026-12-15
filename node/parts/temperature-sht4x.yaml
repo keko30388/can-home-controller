@@ -4,36 +4,36 @@
 #  Posiela 0x2NN každú minútu:
 #    [0..1] teplota  int16  big-endian, °C × 100
 #    [2..3] vlhkosť  uint16 big-endian, % × 100
-#  Tip: pri presnom meraní nechaj na uzle wifi_trvalo: "false" –
+#  Tip: pri presnom meraní nechaj na uzle wifi_always_on: "false" –
 #  zapnutá WiFi ohrieva ESP a senzor ukazuje viac.
 # =====================================================================
 
 i2c:
-  id: i2c_uzol
+  id: i2c_node
   sda: ${sda_pin}
   scl: ${scl_pin}
   frequency: 100kHz
 
 sensor:
   - platform: sht4x
-    i2c_id: i2c_uzol
+    i2c_id: i2c_node
     update_interval: 60s
     temperature:
-      id: teplota
+      id: temperature
       name: "Teplota"
       internal: true
     humidity:
-      id: vlhkost
+      id: humidity
       name: "Vlhkosť"
       internal: true
       # SHT4x zmeria obe naraz, vlhkosť príde hneď po teplote –
       # vtedy pošli jednu CAN správu s oboma hodnotami
       on_value:
         - lambda: |-
-            float t = id(teplota).state;
+            float t = id(temperature).state;
             if (std::isnan(t) || std::isnan(x)) return;
             int16_t  ti = (int16_t) lroundf(t * 100.0f);
             uint16_t hi = (uint16_t) lroundf(x * 100.0f);
-            id(can_bus).send_data(0x200 + ${uzol}, false, false,
+            id(can_bus).send_data(0x200 + ${node}, false, false,
                                   {(uint8_t) ((uint16_t) ti >> 8), (uint8_t) (ti & 0xFF),
                                    (uint8_t) (hi >> 8), (uint8_t) (hi & 0xFF)});

@@ -5,7 +5,7 @@
 #  Sieť:  Ethernet (W5500) + záložná WiFi  |  CAN 125 kbit/s  |  8x relé
 #
 #  Tento súbor sa NEKOPÍRUJE – načíta sa z GitHubu ako balík (package).
-#  Lokálny súbor v Home Assistante: pozri main-board/priklad.yaml
+#  Lokálny súbor v Home Assistante: pozri main-board/example.yaml
 #
 #  STAVOVÁ LED (na doske):
 #    zelená svieti   = Ethernet + Home Assistant OK
@@ -19,7 +19,7 @@
 substitutions:
   # VERZIA FIRMVÉRU HLAVNEJ DOSKY – pri každej zmene kódu zvýš a rovnaké
   # číslo zapíš aj do súboru VERSION v koreni repozitára
-  fw_verzia: "1.0.0"
+  fw_version: "2.0.0"
   node_timeout_ms: "180000"      # CAN uzol je "offline" po 3 min bez správy
   timezone: Europe/Bratislava
 
@@ -27,7 +27,7 @@ esphome:
   min_version: 2026.8.0          # Ethernet + WiFi naraz, channel_colors pri LED
   project:                       # HA ukáže verziu na stránke zariadenia pri "Firmware"
     name: keko30388.can-home-controller
-    version: ${fw_verzia}
+    version: ${fw_version}
   on_boot:
     - priority: 600
       then:
@@ -40,7 +40,7 @@ esphome:
               lambda: "return network::is_connected();"
             timeout: 5min
         - delay: 30s
-        - script.execute: skontroluj_verziu
+        - script.execute: check_version
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -55,13 +55,13 @@ logger:
 api:
   actions:
     # Vlastná melódia z HA automatizácie:
-    #   akcia: esphome.<device_name>_zahraj
-    #   dáta:  melodia: "beep:d=16,o=5,b=200:c6"
-    - action: zahraj
+    #   akcia: esphome.<device_name>_play_melody
+    #   dáta:  melody: "beep:d=16,o=5,b=200:c6"
+    - action: play_melody
       variables:
-        melodia: string
+        melody: string
       then:
-        - rtttl.play: !lambda "return melodia;"
+        - rtttl.play: !lambda "return melody;"
 
 # ---------------------------------------------------------------------
 #  ETHERNET (W5500 cez SPI) – záložná WiFi sa nastavuje v lokálnom súbore
@@ -147,7 +147,7 @@ switch:
   # dočasne riadiť všetko len cez HA automatizácie)
   - platform: template
     name: "Lokálne ovládanie relé"
-    id: lokalne_ovladanie
+    id: local_control
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
     entity_category: config
@@ -155,14 +155,14 @@ switch:
   # Siréna – zapnutím pípa dookola, vypnutím stíchne
   - platform: template
     name: "Siréna"
-    id: sirena
+    id: siren
     icon: mdi:alarm-light
     optimistic: true
     restore_mode: ALWAYS_OFF     # po reštarte nikdy nezačne sama pípať
     on_turn_on:
-      - script.execute: sirena_slucka
+      - script.execute: siren_loop
     on_turn_off:
-      - script.stop: sirena_slucka
+      - script.stop: siren_loop
       - rtttl.stop:
           id: buzzer
 
@@ -187,7 +187,7 @@ globals:
 #    0x7NN  heartbeat  ľubovoľné dáta
 #
 #  Samotné uzly sa NEDEFINUJÚ tu, ale v lokálnom súbore v sekcii
-#  packages: (šablóny can/can-vypinac.yaml a can/can-pir.yaml). Každý
+#  packages: (šablóny can/can-wall-switch.yaml a can/can-pir.yaml). Každý
 #  balík si sem do on_frame pridá vlastný handler pre svoj uzol.
 # ---------------------------------------------------------------------
 canbus:
@@ -257,7 +257,7 @@ rtttl:
 # ---------------------------------------------------------------------
 script:
   # Stiahne súbor VERSION z GitHubu a zapíše ho do "Najnovšia verzia na GitHube"
-  - id: skontroluj_verziu
+  - id: check_version
     mode: single
     then:
       - http_request.get:
@@ -268,15 +268,15 @@ script:
             then:
               - lambda: |-
                   if (response->status_code != 200) {
-                    ESP_LOGW("verzia", "GitHub vratil HTTP %d", response->status_code);
+                    ESP_LOGW("version", "GitHub vratil HTTP %d", response->status_code);
                     return;
                   }
                   std::string v = body;
                   // odstráň medzery a koniec riadku
                   while (!v.empty() && isspace((unsigned char) v.back())) v.pop_back();
                   while (!v.empty() && isspace((unsigned char) v.front())) v.erase(0, 1);
-                  ESP_LOGI("verzia", "V doske: ${fw_verzia}, na GitHube: %s", v.c_str());
-                  if (id(verzia_github).state != v) id(verzia_github).publish_state(v);
+                  ESP_LOGI("version", "V doske: ${fw_version}, na GitHube: %s", v.c_str());
+                  if (id(github_version).state != v) id(github_version).publish_state(v);
           on_error:
             then:
               - logger.log:
@@ -284,12 +284,12 @@ script:
                   format: "Verziu z GitHubu sa nepodarilo stiahnuť (je doska na internete?)"
 
   # Siréna: kým je prepínač zapnutý, prehráva melódiu dookola
-  - id: sirena_slucka
+  - id: siren_loop
     mode: restart
     then:
       - while:
           condition:
-            switch.is_on: sirena
+            switch.is_on: siren
           then:
             - rtttl.play:
                 id: buzzer
@@ -302,13 +302,13 @@ script:
             - delay: 50ms
 
   # Prepne relé podľa čísla (1–8) – volajú ho balíky CAN uzlov
-  - id: prepni_rele
+  - id: toggle_relay
     mode: queued
     parameters:
-      cislo: int
+      number: int
     then:
       - lambda: |-
-          switch (cislo) {
+          switch (number) {
             case 1: id(relay_1).toggle(); break;
             case 2: id(relay_2).toggle(); break;
             case 3: id(relay_3).toggle(); break;
@@ -317,7 +317,7 @@ script:
             case 6: id(relay_6).toggle(); break;
             case 7: id(relay_7).toggle(); break;
             case 8: id(relay_8).toggle(); break;
-            default: ESP_LOGW("rele", "Neplatne cislo rele %d", cislo);
+            default: ESP_LOGW("relay", "Neplatne cislo rele %d", number);
           }
 
 text_sensor:
@@ -326,11 +326,11 @@ text_sensor:
     icon: mdi:chip
     entity_category: diagnostic
     update_interval: 1h
-    lambda: 'return std::string("${fw_verzia}");'
+    lambda: 'return std::string("${fw_version}");'
 
   - platform: template
     name: "Najnovšia verzia na GitHube"
-    id: verzia_github
+    id: github_version
     icon: mdi:github
     entity_category: diagnostic
     update_interval: never
@@ -354,7 +354,7 @@ button:
     icon: mdi:cloud-sync
     entity_category: diagnostic
     on_press:
-      - script.execute: skontroluj_verziu
+      - script.execute: check_version
 
   - platform: restart
     name: "Reštart"
@@ -402,13 +402,13 @@ binary_sensor:
     device_class: update
     entity_category: diagnostic
     lambda: |-
-      if (!id(verzia_github).has_state() || id(verzia_github).state.empty()) return {};
-      return id(verzia_github).state != "${fw_verzia}";
+      if (!id(github_version).has_state() || id(github_version).state.empty()) return {};
+      return id(github_version).state != "${fw_version}";
 
 interval:
   - interval: 6h                 # kontrola verzie na GitHube
     then:
-      - script.execute: skontroluj_verziu
+      - script.execute: check_version
 
   - interval: 250ms
     then:
@@ -416,7 +416,7 @@ interval:
           static uint8_t tick = 0;
           static uint32_t last_color = 0xFFFFFFFF;
           tick++;
-          bool blik = (tick % 4) < 2;              // pol sekundy svieti, pol nie
+          bool blink = (tick % 4) < 2;              // pol sekundy svieti, pol nie
 
           bool eth  = ethernet::global_eth_component->is_connected();
           bool wifi = wifi::global_wifi_component->is_connected();
@@ -424,10 +424,10 @@ interval:
 
           uint32_t color;                          // 0xRRGGBB, 0 = zhasnuté
           if (!eth && !wifi) {
-            color = blik ? 0xFF0000 : 0;           // červená bliká
+            color = blink ? 0xFF0000 : 0;           // červená bliká
           } else {
-            uint32_t zaklad = eth ? 0x00FF00 : 0x0000FF;   // zelená / modrá
-            color = (ha || blik) ? zaklad : 0;     // bez HA bliká
+            uint32_t base = eth ? 0x00FF00 : 0x0000FF;   // zelená / modrá
+            color = (ha || blink) ? base : 0;     // bez HA bliká
           }
 
           if (color == last_color) return;         // meň LED len pri zmene

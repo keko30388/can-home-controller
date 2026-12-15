@@ -1,14 +1,14 @@
 # =====================================================================
 #  Časť uzla: TLAČIDLO (pridaj raz za každé tlačidlo)
-#  vars:  cislo (1–4), pin (napr. GPIO6)
+#  vars:  number (1–4), pin (napr. GPIO6)
 #  Tlačidlo spína pin proti GND, používa sa interný pull-up.
-#  Posiela 0x1NN [cislo, akcia]   akcia: 1 = press, 2 = double_press, 3 = hold
+#  Posiela 0x1NN [number, akcia]   akcia: 1 = press, 2 = double_press, 3 = hold
 # =====================================================================
 
 binary_sensor:
   - platform: gpio
-    id: tlacidlo_${cislo}
-    name: "Tlačidlo ${cislo}"
+    id: button_${number}
+    name: "Tlačidlo ${number}"
     internal: true                 # uzol nie je v HA, stav ide len na CAN
     pin:
       number: ${pin}
@@ -28,17 +28,17 @@ binary_sensor:
           - OFF for at least 0.2s
         then:
           - lambda: |-
-              id(can_bus).send_data(0x100 + ${uzol}, false, false, {${cislo}, 2});
+              id(can_bus).send_data(0x100 + ${node}, false, false, {${number}, 2});
       # hold – odošle sa hneď po 0.8 s podržania, netreba pustiť
       - timing:
           - ON for at least 0.8s
         then:
           - lambda: |-
-              id(can_bus).send_data(0x100 + ${uzol}, false, false, {${cislo}, 3});
+              id(can_bus).send_data(0x100 + ${node}, false, false, {${number}, 3});
       # press
       - timing:
           - ON for at most 0.5s
           - OFF for at least 0.3s
         then:
           - lambda: |-
-              id(can_bus).send_data(0x100 + ${uzol}, false, false, {${cislo}, 1});
+              id(can_bus).send_data(0x100 + ${node}, false, false, {${number}, 1});

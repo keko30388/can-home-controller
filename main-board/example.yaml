@@ -12,7 +12,7 @@ substitutions:
 
 packages:
   # ---- spoločný kód dosky (relé, CAN, siréna, RTC, LED) -------------
-  zaklad:
+  base:
     url: https://github.com/keko30388/can-home-controller
     ref: main
     refresh: 0s                      # pri každom Install stiahni najnovšiu verziu
@@ -20,22 +20,22 @@ packages:
       - main-board/main-board.yaml
 
   # ---- CAN uzly: ✏️ tu pridávaš / odoberáš uzly ------------------------
-  #   uzol:     číslo uzla na CAN (1–15), musí sedieť s firmvérom uzla
-  #   nazov:    predpona názvov entít v HA
-  #   rele_tlX: ktoré relé prepne PRESS na tlačidle X (0 = žiadne)
-  vypinac_1:
+  #   node:       číslo uzla na CAN (1–15), musí sedieť s firmvérom uzla
+  #   node_name:  predpona názvov entít v HA
+  #   relay_btnX: ktoré relé prepne PRESS na tlačidle X (0 = žiadne)
+  wall_switch_1:
     url: https://github.com/keko30388/can-home-controller
     ref: main
     refresh: 0s
     files:
-      - path: main-board/can/can-vypinac.yaml
+      - path: main-board/can/can-wall-switch.yaml
         vars:
-          uzol: 1
-          nazov: "Vypínač 1"
-          rele_tl1: 1
-          rele_tl2: 2
-          rele_tl3: 0
-          rele_tl4: 0
+          node: 1
+          node_name: "Vypínač 1"
+          relay_btn1: 1
+          relay_btn2: 2
+          relay_btn3: 0
+          relay_btn4: 0
 
   pir_5:
     url: https://github.com/keko30388/can-home-controller
@@ -44,19 +44,19 @@ packages:
     files:
       - path: main-board/can/can-pir.yaml
         vars:
-          uzol: 5
-          nazov: "PIR 5"
+          node: 5
+          node_name: "PIR 5"
 
   # príklad: samostatný relé modul na CAN (ovládaný z HA)
-  # rele_6:
+  # relay_6:
   #   url: https://github.com/keko30388/can-home-controller
   #   ref: main
   #   refresh: 0s
   #   files:
-  #     - path: main-board/can/can-rele.yaml
+  #     - path: main-board/can/can-relay.yaml
   #       vars:
-  #         uzol: 6
-  #         nazov: "Relé kuchyňa"
+  #         node: 6
+  #         node_name: "Relé kuchyňa"
 
 esphome:
   name: ${device_name}

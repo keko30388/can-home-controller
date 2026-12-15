@@ -7,35 +7,35 @@
 
 switch:
   - platform: gpio
-    id: rele
+    id: relay
     name: "Relé"
     internal: true
     pin: ${pin}
     restore_mode: RESTORE_DEFAULT_OFF   # po výpadku prúdu obnoví posledný stav
     on_turn_on:
       - lambda: |-
-          id(can_bus).send_data(0x500 + ${uzol}, false, false, {1, 1});
+          id(can_bus).send_data(0x500 + ${node}, false, false, {1, 1});
     on_turn_off:
       - lambda: |-
-          id(can_bus).send_data(0x500 + ${uzol}, false, false, {1, 0});
+          id(can_bus).send_data(0x500 + ${node}, false, false, {1, 0});
 
 canbus:
   - id: !extend can_bus
     on_frame:
-      - can_id: ${uzol}
+      - can_id: ${node}
         can_id_mask: 0x0FF
         then:
           - lambda: |-
-              uint8_t typ = (can_id >> 8) & 0x7;
-              if (typ != 4 || x.size() < 2 || x[0] != 1) return;
-              if (x[1]) id(rele).turn_on(); else id(rele).turn_off();
+              uint8_t type = (can_id >> 8) & 0x7;
+              if (type != 4 || x.size() < 2 || x[0] != 1) return;
+              if (x[1]) id(relay).turn_on(); else id(relay).turn_off();
               // ak už bolo v požadovanom stave, on_turn_* sa nespustí – potvrď stav aj tak
-              id(can_bus).send_data(0x500 + ${uzol}, false, false,
-                                    {1, (uint8_t) (id(rele).state ? 1 : 0)});
+              id(can_bus).send_data(0x500 + ${node}, false, false,
+                                    {1, (uint8_t) (id(relay).state ? 1 : 0)});
 
 interval:
   - interval: 60s
     then:
       - lambda: |-
-          id(can_bus).send_data(0x500 + ${uzol}, false, false,
-                                {1, (uint8_t) (id(rele).state ? 1 : 0)});
+          id(can_bus).send_data(0x500 + ${node}, false, false,
+                                {1, (uint8_t) (id(relay).state ? 1 : 0)});

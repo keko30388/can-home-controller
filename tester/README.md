@@ -25,7 +25,7 @@ pri vypnutom napájaní má byť medzi CANH a CANL asi 60 Ω.
 ## Nahratie
 
 1. Otvor priečinok `tester/` v PlatformIO.
-2. Skopíruj `include/nastavenia.example.h` ako `include/nastavenia.h` a vyplň WiFi (2,4 GHz).
+2. Skopíruj `include/settings.example.h` ako `include/settings.h` a vyplň WiFi (2,4 GHz).
 3. Daj *Upload*.
 
 ## Ovládanie

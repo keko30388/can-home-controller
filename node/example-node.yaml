@@ -1,0 +1,58 @@
+# =====================================================================
+#  VZOR lokálneho súboru pre CAN uzol (ESPHome dashboard)
+#  Pre každý uzol jeden súbor, napr. /config/esphome/node-bedroom.yaml
+#  Uprav časti označené ✏️
+#
+#  Uzol sa skladá z ČASTÍ (node/parts/). Pridáš len tie, ktoré má:
+#    button.yaml         – raz za každé tlačidlo (vars: number, pin)
+#    temperature-sht4x.yaml – teplotný senzor SHT4x (vars: sda_pin, scl_pin)
+#    pir.yaml            – PIR senzor (vars: pin)
+#    relay.yaml          – relé (vars: pin)
+#
+#  GPIO6 a GPIO7 sú na doske uzla napevno CAN (nepoužívaj ich na nič iné).
+#  Piny ESP32-C3, ktorým sa radšej vyhni: GPIO2, 8, 9 (strapping),
+#  GPIO18, 19 (USB), GPIO20, 21 (sériový port pre logy).
+# =====================================================================
+
+substitutions:
+  node: "1"                    # ✏️ číslo uzla 1–15 (rovnaké ako na hlavnej doske)
+  device_name: node-1          # ✏️ hostname, napr. node-bedroom
+  wifi_always_on: "true"          # ✏️ "true" počas ladenia, "false" vo finále
+  can_tx_pin: GPIO7            # napevno na doske uzla (node/pcb), nemeň
+  can_rx_pin: GPIO6            # napevno na doske uzla (node/pcb), nemeň
+
+packages:
+  base:
+    url: https://github.com/keko30388/can-home-controller
+    ref: main
+    refresh: 0s
+    files:
+      - node/node-base.yaml
+
+  # ---- ✏️ časti uzla – nechaj len tie, ktoré uzol má ----------------
+  parts:
+    url: https://github.com/keko30388/can-home-controller
+    ref: main
+    refresh: 0s
+    files:
+      - path: node/parts/button.yaml
+        vars: { number: 1, pin: GPIO3 }
+      - path: node/parts/button.yaml
+        vars: { number: 2, pin: GPIO4 }
+      - path: node/parts/temperature-sht4x.yaml
+        vars: { sda_pin: GPIO0, scl_pin: GPIO1 }
+      # - path: node/parts/pir.yaml
+      #   vars: { pin: GPIO5 }
+      # - path: node/parts/relay.yaml
+      #   vars: { pin: GPIO10 }
+
+esphome:
+  name: ${device_name}
+
+ota:
+  - platform: esphome
+    password: !secret node_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password

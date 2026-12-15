@@ -6,7 +6,7 @@ ESPHome konfigurácie pre smart domácnosť riadenú cez CAN zbernicu a Home Ass
 |---|---|
 | [`main-board/`](main-board/) | Hlavný kontrolér v rozvádzači: 8× relé na svetlá, CAN zbernica pre vypínače a senzory |
 | [`tester/`](tester/) | CAN tester: z PC posiela na zbernicu správy ako vypínač, PIR alebo relé modul |
-| [`uzol/`](uzol/) | Firmvér CAN uzlov (ESP32-C3) – vypínače, PIR, relé moduly |
+| [`node/`](node/) | Firmvér CAN uzlov (ESP32-C3) – vypínače, PIR, relé moduly |
 
 ---
 
@@ -40,7 +40,7 @@ ESPHome konfigurácie pre smart domácnosť riadenú cez CAN zbernicu a Home Ass
 **Príklad: stlačíš tlačidlo 1 na vypínači v spálni (uzol 1)**
 
 1. Uzol pošle na CAN správu `0x101` s dátami `[1, 1]` (tlačidlo 1, press).
-2. Hlavná doska správu chytí. Ak má tlačidlo nastavené `rele_tl1: 1`, prepne relé 1 a svetlo sa zapne.
+2. Hlavná doska správu chytí. Ak má tlačidlo nastavené `relay_btn1: 1`, prepne relé 1 a svetlo sa zapne.
 3. Zároveň pošle do HA udalosť `btn1_press` na zariadení „Spálňa“. Na tú môže reagovať automatizácia.
 
 **Príklad: v HA zapneš relé modul v kuchyni (uzol 6)**
@@ -54,7 +54,7 @@ ESPHome konfigurácie pre smart domácnosť riadenú cez CAN zbernicu a Home Ass
 | Čo | Kde | Kto to mení |
 |---|---|---|
 | spoločný kód (logika, piny dosky, CAN protokol) | tento GitHub repozitár | raz, platí pre všetky inštalácie |
-| zoznam uzlov, názvy, prepojenia na relé, WiFi | lokálny súbor v ESPHome v každom HA (vzor `priklad.yaml`) | v každom HA zvlášť |
+| zoznam uzlov, názvy, prepojenia na relé, WiFi | lokálny súbor v ESPHome v každom HA (vzor `example.yaml`) | v každom HA zvlášť |
 | heslá a kľúče | `secrets.yaml` v ESPHome v každom HA | nikdy nie na GitHube |
 
 **Ako sa nahrá zmena:** v ESPHome v HA klikneš na zariadení *Install*. ESPHome si stiahne
@@ -114,7 +114,7 @@ Aktivitu na CAN zbernici ukazujú vlastné TX/RX LEDky dosky.
 | Skontrolovať aktualizáciu | button (diag.) | skontroluje GitHub hneď |
 | IP adresa Ethernet / WiFi, WiFi sieť, WiFi signál, Uptime, Reštart | diagnostika | |
 
-Každý **CAN uzol je v HA samostatné zariadenie** (sub-device) s názvom z `nazov`,
+Každý **CAN uzol je v HA samostatné zariadenie** (sub-device) s názvom z `node_name`,
 napojené na hlavnú dosku. Jeho entity sú pokope na jeho vlastnej stránke a
 zariadeniu môžeš v HA priradiť aj miestnosť.
 
@@ -129,14 +129,14 @@ zariadeniu môžeš v HA priradiť aj miestnosť.
 | Firmware | text_sensor (diag.) | verzia firmvéru uzla z heartbeatu |
 | Zapnúť WiFi na update | button (config) | uzol zapne WiFi na 10 min kvôli OTA updatu a logom |
 
-Akcia `esphome.<device_name>_zahraj` s poľom `melodia` prehrá ľubovoľnú RTTTL melódiu, napr. `beep:d=16,o=5,b=200:c6`.
+Akcia `esphome.<device_name>_play_melody` s poľom `melody` prehrá ľubovoľnú RTTTL melódiu, napr. `beep:d=16,o=5,b=200:c6`.
 
 ---
 
 ## Inštalácia do Home Assistantu
 
 1. V ESPHome dashboarde vytvor nové zariadenie.
-2. Jeho obsah nahraď obsahom [`main-board/priklad.yaml`](main-board/priklad.yaml) a uprav riadky označené ✏️.
+2. Jeho obsah nahraď obsahom [`main-board/example.yaml`](main-board/example.yaml) a uprav riadky označené ✏️.
 3. Do `/config/esphome/secrets.yaml` doplň hodnoty podľa [`secrets.example.yaml`](secrets.example.yaml).
 4. Prvé nahratie urob cez **USB-C**, ďalšie už idú cez sieť (OTA).
 5. Home Assistant zariadenie nájde sám (*Nastavenia → Zariadenia a služby → Objavené*).
@@ -152,19 +152,19 @@ doska pozná, od koho správa prišla.
 Uzly sa nastavujú v lokálnom súbore v HA, v sekcii `packages:`. **Jeden blok = jeden uzol:**
 
 ```yaml
-  vypinac_spalna:                    # ① ľubovoľný názov bloku (bez medzier, unikátny)
+  wall_switch_bedroom:               # ① ľubovoľný názov bloku (bez medzier, unikátny)
     url: https://github.com/keko30388/can-home-controller
     ref: main
     refresh: 0s
     files:
-      - path: main-board/can/can-vypinac.yaml   # ② typ uzla
+      - path: main-board/can/can-wall-switch.yaml   # ② typ uzla
         vars:
-          uzol: 1                    # ③ číslo uzla – musí sedieť s firmvérom uzla
-          nazov: "Spálňa"            # ④ názov zariadenia v HA
-          rele_tl1: 1                # ⑤ press na tlačidle 1 prepne relé 1
-          rele_tl2: 0                #    0 = tlačidlo nič neprepína, ide len do HA
-          rele_tl3: 0
-          rele_tl4: 0
+          node: 1                    # ③ číslo uzla – musí sedieť s firmvérom uzla
+          node_name: "Spálňa"        # ④ názov zariadenia v HA
+          relay_btn1: 1              # ⑤ press na tlačidle 1 prepne relé 1
+          relay_btn2: 0              #    0 = tlačidlo nič neprepína, ide len do HA
+          relay_btn3: 0
+          relay_btn4: 0
 ```
 
 Riadky `url`, `ref` a `refresh` sú vždy rovnaké.
@@ -172,15 +172,15 @@ Riadky `url`, `ref` a `refresh` sú vždy rovnaké.
 | | Čo to je |
 |---|---|
 | ① | tvoja menovka bloku, nikde inde sa nezobrazuje |
-| ② | typ uzla: `can-vypinac.yaml` (tlačidlá + teplota a vlhkosť), `can-pir.yaml` alebo `can-rele.yaml`. PIR a relé majú vo `vars` len `uzol` a `nazov`. |
-| ③ | ak firmvér uzla posiela ako uzol 3, tu musí byť `uzol: 3` |
+| ② | typ uzla: `can-wall-switch.yaml` (tlačidlá + teplota a vlhkosť), `can-pir.yaml` alebo `can-relay.yaml`. PIR a relé majú vo `vars` len `node` a `node_name`. |
+| ③ | ak firmvér uzla posiela ako uzol 3, tu musí byť `node: 3` |
 | ④ | v HA vznikne zariadenie „Spálňa“ s entitami Tlačidlá, Teplota, Vlhkosť, CAN online… |
 | ⑤ | **priame prepojenie** tlačidla na relé 1–8 hlavnej dosky |
 
-**Priame prepojenie (`rele_tlX`)** prebieha priamo v hlavnej doske, bez Home Assistantu,
+**Priame prepojenie (`relay_btnX`)** prebieha priamo v hlavnej doske, bez Home Assistantu,
 takže svetlo z vypínača funguje aj keď HA alebo sieť nejde.
 
-- **press** prepne relé podľa `rele_tlX` (ak nie je 0) **a zároveň** pošle udalosť do HA
+- **press** prepne relé podľa `relay_btnX` (ak nie je 0) **a zároveň** pošle udalosť do HA
 - **double_press** a **hold** idú vždy len do HA, tam si na ne spravíš automatizáciu
 - všetky priame prepojenia naraz vypneš prepínačom **Lokálne ovládanie relé** v HA
 - na tlačidlo s priradeným relé nerob v HA automatizáciu na `press`, relé by sa prepli dvakrát
@@ -226,36 +226,36 @@ Každá šablóna uzla počúva s `can_id: <uzol>` a `can_id_mask: 0x0FF`, teda 
 Uzly bežia na **ESPHome** (ESP32-C3), ale do Home Assistantu sa **nepripájajú priamo** –
 všetko ide cez CAN a hlavnú dosku. WiFi slúži len na update firmvéru (OTA) a logy.
 
-- `wifi_trvalo: "true"`: WiFi stále zapnutá, update a logy kedykoľvek (vhodné na ladenie, PIR, relé)
-- `wifi_trvalo: "false"`: WiFi vypnutá, takže presnejšia teplota (ESP neohrieva senzor) a nižšia spotreba.
+- `wifi_always_on: "true"`: WiFi stále zapnutá, update a logy kedykoľvek (vhodné na ladenie, PIR, relé)
+- `wifi_always_on: "false"`: WiFi vypnutá, takže presnejšia teplota (ESP neohrieva senzor) a nižšia spotreba.
   Na update stlač v HA pri uzle **Zapnúť WiFi na update**, uzol zapne WiFi na 10 minút a v ESPHome klikneš *Install*.
 
 Keď HA uzol „objaví“ (kvôli logom má `api`), daj **Ignorovať**. Uzol nepatrí do HA ako samostatné zariadenie.
 
 ### Z čoho sa uzol skladá
 
-Uzol = **základ** (`uzol/uzol-zaklad.yaml`) + **časti** podľa toho, čo je na ňom pripojené.
+Uzol = **základ** (`node/node-base.yaml`) + **časti** podľa toho, čo je na ňom pripojené.
 Piny sa vyberajú až pri zapájaní a zadávajú sa vo `vars` v lokálnom súbore
-(vzor: [`uzol/priklad-uzol.yaml`](uzol/priklad-uzol.yaml)).
+(vzor: [`node/example-node.yaml`](node/example-node.yaml)).
 
 | Časť | vars | Čo robí na CAN |
 |---|---|---|
-| [`tlacidlo.yaml`](uzol/casti/tlacidlo.yaml) | `cislo`, `pin` | pridaj raz za každé tlačidlo; posiela `0x1NN` press / double_press / hold |
-| [`teplota-sht4x.yaml`](uzol/casti/teplota-sht4x.yaml) | `sda_pin`, `scl_pin` | posiela `0x2NN` s teplotou a vlhkosťou každú minútu |
-| [`pir.yaml`](uzol/casti/pir.yaml) | `pin` | posiela `0x3NN` pri zmene a každú minútu |
-| [`rele.yaml`](uzol/casti/rele.yaml) | `pin` | prijíma `0x4NN`, hlási `0x5NN` pri zmene a každú minútu |
+| [`button.yaml`](node/parts/button.yaml) | `number`, `pin` | pridaj raz za každé tlačidlo; posiela `0x1NN` press / double_press / hold |
+| [`temperature-sht4x.yaml`](node/parts/temperature-sht4x.yaml) | `sda_pin`, `scl_pin` | posiela `0x2NN` s teplotou a vlhkosťou každú minútu |
+| [`pir.yaml`](node/parts/pir.yaml) | `pin` | posiela `0x3NN` pri zmene a každú minútu |
+| [`relay.yaml`](node/parts/relay.yaml) | `pin` | prijíma `0x4NN`, hlási `0x5NN` pri zmene a každú minútu |
 
-Na hlavnej doske potom uzlu zodpovedá šablóna `can-vypinac.yaml` (tlačidlá + teplota a vlhkosť),
-`can-pir.yaml` alebo `can-rele.yaml`.
+Na hlavnej doske potom uzlu zodpovedá šablóna `can-wall-switch.yaml` (tlačidlá + teplota a vlhkosť),
+`can-pir.yaml` alebo `can-relay.yaml`.
 
 Na doske uzla je CAN napevno na **GPIO7 (TX) a GPIO6 (RX)**, tie nepoužívaj na nič iné.
 Piny ESP32-C3, ktorým sa radšej vyhni: GPIO2, 8, 9 (strapping), GPIO18, 19 (USB), GPIO20, 21 (sériový port).
 
-Pri každej zmene firmvéru uzla zvýš `fw_verzia` v [`uzol/uzol-zaklad.yaml`](uzol/uzol-zaklad.yaml). Verzia sa potom zobrazí v HA.
+Pri každej zmene firmvéru uzla zvýš `fw_version` v [`node/node-base.yaml`](node/node-base.yaml). Verzia sa potom zobrazí v HA.
 
 ### Doska uzla (KiCad)
 
-Návrh dosky je v [`uzol/pcb/`](uzol/pcb/) (KiCad 10, otvor `CAN.kicad_pro`). Stav: **rozpracovaná**
+Návrh dosky je v [`node/pcb/`](node/pcb/) (KiCad 10, otvor `CAN.kicad_pro`). Stav: **rozpracovaná**
 (schéma hotová, pevné diely umiestnené, zvyšok rozmiestňuje a ťahá Quilter).
 
 Rozloženie dosky (45 × 45 mm, zaoblené rohy, všetky súčiastky hore):
@@ -274,7 +274,7 @@ J2 a J3 sú pri ľavom okraji, popisy pinov sú medzi pinmi a okrajom.
   - J2 voľné GPIO: IO0, IO1, IO3, IO4, IO5, IO10, IO20, IO21
   - J3 napájanie senzorov (zhora): `1 = +3,3 V, 2 = +5 V, 3 = GND, 4 = GND`
 - **Tlačidlá:** SW1 = RESET, SW2 = BOOT (IO9).
-- **Knižnice** sú v projekte (`uzol/pcb/libs/`), takže projekt sa otvorí na hocijakom počítači.
+- **Knižnice** sú v projekte (`node/pcb/libs/`), takže projekt sa otvorí na hocijakom počítači.
   Diely pre JLCPCB (LCSC čísla) sú v poli *LCSC* pri súčiastkach a v `CAN.csv`.
 
 ## Keď niečo nejde
@@ -286,8 +286,8 @@ J2 a J3 sú pri ľavom okraji, popisy pinov sú medzi pinmi a okrajom.
 | LED bliká zeleno alebo modro | sieť OK, ale HA sa nepripojil: beží HA? sedí API kľúč v `secrets.yaml`? |
 | uzol je v HA „CAN online: Odpojené“ | uzol sa 3 minúty neozval: napájanie 24 V, CAN káble (CANH/CANL), zakončovacie odpory 120 Ω na oboch koncoch vedenia (medzi CANH a CANL pri vypnutom napájaní ~60 Ω) |
 | žiadny uzol sa neozýva | hlavná doska: jumper 120 Ω, CAN rýchlosť musí byť všade 125 kbit/s; v logoch ESPHome hľadaj riadky `RX id=…` |
-| tlačidlo nič nespraví | sedí `uzol` v HA s číslom vo firmvéri uzla? v logoch hlavnej dosky musí byť `RX id=0x1NN` |
-| svetlo sa po stlačení zapne a hneď vypne | tlačidlo má aj `rele_tlX`, aj HA automatizáciu na `press`, nechaj len jedno |
+| tlačidlo nič nespraví | sedí `node` v HA s číslom vo firmvéri uzla? v logoch hlavnej dosky musí byť `RX id=0x1NN` |
+| svetlo sa po stlačení zapne a hneď vypne | tlačidlo má aj `relay_btnX`, aj HA automatizáciu na `press`, nechaj len jedno |
 | relé modul sa v HA nedá zapnúť (prepínač skočí späť) | uzol neposlal potvrdenie `0x5NN`: je online? |
 | nedá sa nahrať firmvér do uzla | uzol má vypnutú WiFi: v HA stlač „Zapnúť WiFi na update“ a do 10 minút klikni *Install* |
 | „Najnovšia verzia na GitHube“ je prázdna | doska nemá internet (firewall / IoT VLAN), v logoch hľadaj `verzia` |
@@ -316,7 +316,7 @@ Logy: v ESPHome dashboarde pri zariadení *Logs*. Hlavná doska vypisuje každú
 
 ## Verzie
 
-**Verzia firmvéru hlavnej dosky** je v `main-board/main-board.yaml` (`fw_verzia`) a rovnaké
+**Verzia firmvéru hlavnej dosky** je v `main-board/main-board.yaml` (`fw_version`) a rovnaké
 číslo je v súbore [`VERSION`](VERSION). Doska si `VERSION` z GitHubu sťahuje a v HA ukáže
 **Aktualizácia dostupná**, keď je na GitHube novšia verzia (potrebuje prístup na internet,
 `raw.githubusercontent.com`). Pri každej zmene kódu dosky treba zvýšiť **obe** čísla:
@@ -325,7 +325,42 @@ Logy: v ESPHome dashboarde pri zariadení *Logs*. Hlavná doska vypisuje každú
 - `x.Y.0` (minor) – nová funkcia
 - `X.0.0` (major) – zmena, ktorá vyžaduje úpravu lokálneho súboru v HA alebo firmvéru uzlov
 
-Verziu firmvéru uzlov určuje `fw_verzia` v `uzol/uzol-zaklad.yaml`, v HA je pri každom uzle ako *Firmware*.
+Verziu firmvéru uzlov určuje `fw_version` v `node/node-base.yaml`, v HA je pri každom uzle ako *Firmware*.
+
+### Prechod z verzie 1.x na 2.0.0
+
+Vo verzii 2.0.0 sú názvy súborov, priečinkov a premenných po anglicky (napr. `uzol` → `node`).
+Názvy entít v HA (Teplota, Tlačidlá, Relé…) sa **nemenili**. Inštalácie fungujú ďalej so starým
+firmvérom, kým v nich neklikneš *Install*. Predtým uprav lokálne súbory takto:
+
+**Lokálny súbor hlavnej dosky** (vzor [`main-board/example.yaml`](main-board/example.yaml)):
+
+| Staré | Nové |
+|---|---|
+| `main-board/can/can-vypinac.yaml` | `main-board/can/can-wall-switch.yaml` |
+| `main-board/can/can-rele.yaml` | `main-board/can/can-relay.yaml` |
+| vars `uzol`, `nazov` | `node`, `node_name` |
+| vars `rele_tl1` … `rele_tl4` | `relay_btn1` … `relay_btn4` |
+| akcia v HA `esphome.<device_name>_zahraj`, pole `melodia` | `esphome.<device_name>_play_melody`, pole `melody` (uprav automatizácie) |
+
+**Lokálne súbory uzlov** (vzor [`node/example-node.yaml`](node/example-node.yaml)):
+
+| Staré | Nové |
+|---|---|
+| `uzol/uzol-zaklad.yaml` | `node/node-base.yaml` |
+| `uzol/casti/tlacidlo.yaml`, vars `cislo` | `node/parts/button.yaml`, vars `number` |
+| `uzol/casti/teplota-sht4x.yaml` | `node/parts/temperature-sht4x.yaml` |
+| `uzol/casti/pir.yaml`, `uzol/casti/rele.yaml` | `node/parts/pir.yaml`, `node/parts/relay.yaml` |
+| substitutions `uzol`, `wifi_trvalo` | `node`, `wifi_always_on` |
+| `!secret uzol_ota_password` | `!secret node_ota_password` (alebo nechaj svoj názov v `secrets.yaml`) |
+
+**CAN tester:** `include/nastavenia.h` premenuj na `include/settings.h` a v ňom
+`WIFI_MENO` → `WIFI_SSID`, `WIFI_HESLO` → `WIFI_PASSWORD`, `AP_MENO` → `AP_SSID`, `AP_HESLO` → `AP_PASSWORD`.
+
+> ⚠️ Uzly sú v HA podzariadenia hlavnej dosky a ich interné ID sa zmenilo (`uzol_1` → `node_1`).
+> Po prvom *Install* novej verzie sa preto môžu uzly v HA objaviť ako **nové zariadenia**.
+> Ak áno, staré (nedostupné) zariadenia v HA odstráň a skontroluj, či automatizácie a dashboardy
+> používajú správne entity.
 
 - ESPHome **2026.8.0** alebo novšie (Ethernet + WiFi naraz, `channel_colors`)
 - Hlavná doska: Waveshare ESP32-S3-ETH-8DI-8RO-C
@@ -341,21 +376,21 @@ vypínač, PIR alebo relé modul, ovládaný z PC cez web alebo USB. Návod: [`t
 ```
 can-home-controller/
 ├── main-board/
-│   ├── main-board.yaml      spoločný kód dosky (načíta sa z GitHubu)
-│   ├── priklad.yaml         vzor lokálneho súboru pre Home Assistant
+│   ├── main-board.yaml          spoločný kód dosky (načíta sa z GitHubu)
+│   ├── example.yaml             vzor lokálneho súboru pre Home Assistant
 │   └── can/
-│       ├── can-vypinac.yaml šablóna: vypínač (4 tlačidlá + teplota a vlhkosť)
-│       ├── can-pir.yaml     šablóna: PIR senzor
-│       └── can-rele.yaml    šablóna: relé modul (ovládaný z HA)
-├── tester/                  CAN tester (PlatformIO, ESP32-S3 + CAN modul)
-├── uzol/
-│   ├── uzol-zaklad.yaml     spoločný základ CAN uzla (CAN, heartbeat, WiFi na update)
-│   ├── priklad-uzol.yaml    vzor lokálneho súboru pre uzol
-│   ├── casti/               tlačidlo, teplota SHT4x, PIR, relé
-│   └── pcb/                 KiCad návrh dosky uzla (schéma, doska, knižnice)
-├── VERSION                  aktuálna verzia firmvéru hlavnej dosky
-├── CLAUDE.md                kontext pre AI asistenta (rozhodnutia, pasce, postup)
-├── secrets.example.yaml     vzor secrets.yaml (bez skutočných hodnôt)
+│       ├── can-wall-switch.yaml šablóna: vypínač (4 tlačidlá + teplota a vlhkosť)
+│       ├── can-pir.yaml         šablóna: PIR senzor
+│       └── can-relay.yaml       šablóna: relé modul (ovládaný z HA)
+├── tester/                      CAN tester (PlatformIO, ESP32-S3 + CAN modul)
+├── node/
+│   ├── node-base.yaml           spoločný základ CAN uzla (CAN, heartbeat, WiFi na update)
+│   ├── example-node.yaml        vzor lokálneho súboru pre uzol
+│   ├── parts/                   tlačidlo, teplota SHT4x, PIR, relé
+│   └── pcb/                     KiCad návrh dosky uzla (schéma, doska, knižnice)
+├── VERSION                      aktuálna verzia firmvéru hlavnej dosky
+├── CLAUDE.md                    kontext pre AI asistenta (rozhodnutia, pasce, postup)
+├── secrets.example.yaml         vzor secrets.yaml (bez skutočných hodnôt)
 ├── .gitignore
 └── LICENSE
 ```

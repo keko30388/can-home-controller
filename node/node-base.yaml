@@ -3,12 +3,12 @@
 #  MCU: ESP32-C3 (ESP32-C3-WROOM-02-N4) + CAN transceiver, napájanie 24 V
 #
 #  Tento súbor sa NEKOPÍRUJE – načíta sa z GitHubu ako balík (package).
-#  Lokálny súbor v ESPHome: pozri uzol/priklad-uzol.yaml
+#  Lokálny súbor v ESPHome: pozri node/example-node.yaml
 #
 #  Čo robí:
 #    - CAN zbernica 125 kbit/s
 #    - heartbeat 0x7NN s verziou firmvéru po štarte a každú minútu
-#    - WiFi len na update/logy: buď stále zapnutá (wifi_trvalo: "true"),
+#    - WiFi len na update/logy: buď stále zapnutá (wifi_always_on: "true"),
 #      alebo ju zapne servisný príkaz 0x6NN [1, minúty] z hlavnej dosky
 #      (tlačidlo "Zapnúť WiFi na update" v HA)
 #
@@ -18,16 +18,16 @@
 
 substitutions:
   # Verzia firmvéru uzla [major, minor, patch] – zvýš pri každej zmene
-  fw_verzia: "1, 0, 0"
-  wifi_trvalo: "false"         # "true" = WiFi stále zapnutá (ladenie)
-  wifi_minuty_default: "10"
+  fw_version: "2, 0, 0"
+  wifi_always_on: "false"         # "true" = WiFi stále zapnutá (ladenie)
+  wifi_minutes_default: "10"
 
 esphome:
   min_version: 2026.8.0
   on_boot:
     - priority: -100           # až keď beží všetko ostatné
       then:
-        - script.execute: posli_heartbeat
+        - script.execute: send_heartbeat
 
 esp32:
   board: esp32-c3-devkitm-1
@@ -44,8 +44,8 @@ api:
 
 # ota a prihlasovacie údaje WiFi sú v lokálnom súbore (kvôli secrets)
 wifi:
-  id: uzol_wifi
-  enable_on_boot: ${wifi_trvalo}
+  id: node_wifi
+  enable_on_boot: ${wifi_always_on}
   reboot_timeout: 0s           # bez WiFi sa uzol nikdy nereštartuje
 
 # ---------------------------------------------------------------------
@@ -56,20 +56,20 @@ canbus:
     id: can_bus
     tx_pin: ${can_tx_pin}
     rx_pin: ${can_rx_pin}
-    can_id: ${uzol}            # vlastné ID uzla (pri odosielaní sa skladá 0xTNN)
+    can_id: ${node}            # vlastné ID uzla (pri odosielaní sa skladá 0xTNN)
     bit_rate: 125KBPS
     on_frame:
       # --- servisný príkaz 0x6NN: [príkaz, parameter] ------------------
-      - can_id: ${uzol}
+      - can_id: ${node}
         can_id_mask: 0x0FF
         then:
           - lambda: |-
-              uint8_t typ = (can_id >> 8) & 0x7;
-              if (typ != 6 || x.size() < 1) return;
+              uint8_t type = (can_id >> 8) & 0x7;
+              if (type != 6 || x.size() < 1) return;
               if (x[0] == 0x01) {                    // zapni WiFi na N minút
-                int minuty = (x.size() >= 2 && x[1] > 0) ? x[1] : ${wifi_minuty_default};
-                ESP_LOGI("uzol", "Servis: zapinam WiFi na %d min", minuty);
-                id(wifi_casovac).execute(minuty);
+                int minutes = (x.size() >= 2 && x[1] > 0) ? x[1] : ${wifi_minutes_default};
+                ESP_LOGI("node", "Servis: zapinam WiFi na %d min", minutes);
+                id(wifi_timer).execute(minutes);
               }
 
 # ---------------------------------------------------------------------
@@ -77,22 +77,22 @@ canbus:
 # ---------------------------------------------------------------------
 script:
   # Pošli heartbeat 0x7NN s verziou firmvéru
-  - id: posli_heartbeat
+  - id: send_heartbeat
     then:
       - lambda: |-
-          id(can_bus).send_data(0x700 + ${uzol}, false, false, {${fw_verzia}});
+          id(can_bus).send_data(0x700 + ${node}, false, false, {${fw_version}});
 
-  # Zapne WiFi a po N minútach ju vypne (ak nie je wifi_trvalo)
-  - id: wifi_casovac
+  # Zapne WiFi a po N minútach ju vypne (ak nie je wifi_always_on)
+  - id: wifi_timer
     mode: restart              # nové stlačenie tlačidla predĺži čas
     parameters:
-      minuty: int
+      minutes: int
     then:
       - wifi.enable:
-      - delay: !lambda "return minuty * 60 * 1000;"
+      - delay: !lambda "return minutes * 60 * 1000;"
       - if:
           condition:
-            lambda: "return !${wifi_trvalo};"
+            lambda: "return !${wifi_always_on};"
           then:
             - logger.log: "Servis: cas vyprsal, vypinam WiFi"
             - wifi.disable:
@@ -100,4 +100,4 @@ script:
 interval:
   - interval: 60s
     then:
-      - script.execute: posli_heartbeat
+      - script.execute: send_heartbeat
