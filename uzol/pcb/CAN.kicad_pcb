@@ -135,6 +135,7 @@
 		(property "Reference" "C9"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "509be915-9b59-4a43-b5fb-e74c327c271d")
 			(effects
 				(font
@@ -306,6 +307,7 @@
 		(property "Reference" "C4"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "c1785257-d89a-4c27-9c92-6fcaf47db7bf")
 			(effects
 				(font
@@ -768,6 +770,7 @@
 		(property "Reference" "U2"
 			(at 0 -6.6 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b844db47-354a-4e22-ae0f-fbb85cf083da")
 			(effects
 				(font
@@ -2332,6 +2335,7 @@
 		(property "Reference" "J1"
 			(at 0 -2.38 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "f5277f1b-2470-49e6-b362-50772de294e2")
 			(effects
 				(font
@@ -2518,17 +2522,6 @@
 			(layer "F.Fab")
 			(uuid "e77d1588-0822-49b1-a587-06e956f88128")
 		)
-		(fp_text user "${REFERENCE}"
-			(at 0 3.81 90)
-			(layer "F.SilkS")
-			(uuid "69676375-3bc6-4e1e-96ee-f18e15741ad2")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
 		(fp_text user "GND"
 			(at 1.9 0 0)
 			(layer "F.SilkS")
@@ -2643,6 +2636,7 @@
 		(property "Reference" "C12"
 			(at 0 -1.68 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b9193899-7fad-4b15-b32a-0b330ae8584e")
 			(effects
 				(font
@@ -2814,6 +2808,7 @@
 		(property "Reference" "C1"
 			(at 0 -1.85 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "5f12cca3-eb9a-46a5-a454-eae59eeae297")
 			(effects
 				(font
@@ -2983,6 +2978,7 @@
 		(property "Reference" "L1"
 			(at 0 -4 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "06b1b8d0-2d8d-48ba-b252-f0faedf122a3")
 			(effects
 				(font
@@ -3183,6 +3179,7 @@
 		(property "Reference" "R5"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "0f12a1c4-31f8-4bb1-a609-715848a0f82b")
 			(effects
 				(font
@@ -3631,6 +3628,7 @@
 		(property "Reference" "R2"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "9107b45e-c8d3-4b64-b6aa-4412cd43887f")
 			(effects
 				(font
@@ -3802,6 +3800,7 @@
 		(property "Reference" "C3"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "37d75bf6-7291-4933-85da-01122f31b2ee")
 			(effects
 				(font
@@ -3973,6 +3972,7 @@
 		(property "Reference" "C8"
 			(at 0 -1.68 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "eaac0f30-9f22-434a-8708-ff4c6a99db7a")
 			(effects
 				(font
@@ -4144,6 +4144,7 @@
 		(property "Reference" "C13"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "12265ee9-4694-4808-9be8-1c20f15352ec")
 			(effects
 				(font
@@ -4315,6 +4316,7 @@
 		(property "Reference" "R4"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "03e4becc-cfc6-43d0-9dbf-d1eb8851c3f3")
 			(effects
 				(font
@@ -4486,6 +4488,7 @@
 		(property "Reference" "F1"
 			(at 0 -2.65 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "2a7fdd52-272c-4e81-9d45-d5b0e25aef0b")
 			(effects
 				(font
@@ -4657,6 +4660,7 @@
 		(property "Reference" "R6"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "db2721ac-ef7b-4b6d-9fff-1574542a55ed")
 			(effects
 				(font
@@ -4828,6 +4832,7 @@
 		(property "Reference" "R3"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "56d56700-1bb3-4d54-8553-c08f0473ca22")
 			(effects
 				(font
@@ -4997,6 +5002,7 @@
 		(property "Reference" "U1"
 			(at 0 -4.95 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "2ee90c2b-5480-4519-838a-e27773b49c48")
 			(effects
 				(font
@@ -5280,6 +5286,7 @@
 		(property "Reference" "C14"
 			(at 0 -1.68 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "5c809e8e-3eb2-4c5a-8c14-87bce26898bf")
 			(effects
 				(font
@@ -5451,6 +5458,7 @@
 		(property "Reference" "R1"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "e8e7b9c1-2e50-4702-85aa-7a4649cd8366")
 			(effects
 				(font
@@ -5622,6 +5630,7 @@
 		(property "Reference" "C2"
 			(at 0 -1.85 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "12fab3b5-2fff-44ee-9b2f-2a15d00fd2b1")
 			(effects
 				(font
@@ -5793,6 +5802,7 @@
 		(property "Reference" "C7"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "8600f8ac-007d-4213-bba8-3570e5df305e")
 			(effects
 				(font
@@ -5958,12 +5968,13 @@
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "a41665e5-3b7b-4c39-8f37-f376c0f93a81")
-		(at 50.385 84.375)
+		(at 50.41 83.98)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C5"
 			(at 0 -1.68 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "4d30a709-b5c3-4442-a6d0-5e1a8276472f")
 			(effects
 				(font
@@ -6135,6 +6146,7 @@
 		(property "Reference" "C11"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "c1fc4d0a-d625-4c0d-b3be-6501583ef312")
 			(effects
 				(font
@@ -6306,6 +6318,7 @@
 		(property "Reference" "C16"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "d7c4d7f0-5096-4d41-b480-0eb7365782c1")
 			(effects
 				(font
@@ -6477,6 +6490,7 @@
 		(property "Reference" "R7"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "421c3a64-20f4-4b8e-aa41-ab67b9907608")
 			(effects
 				(font
@@ -6648,6 +6662,7 @@
 		(property "Reference" "C10"
 			(at 0 -1.68 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "48800605-cc1c-4af9-abd7-02e2ccf07d38")
 			(effects
 				(font
@@ -7112,6 +7127,7 @@
 		(property "Reference" "C6"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "44f00a06-efcd-4527-9500-0b39d007d768")
 			(effects
 				(font
@@ -7283,6 +7299,7 @@
 		(property "Reference" "C15"
 			(at 0 -1.43 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "a9f8ad1e-0a16-47f1-81ac-6b258b85491f")
 			(effects
 				(font
@@ -7744,7 +7761,7 @@
 		(at 54.785 99.345)
 		(descr "SMD Solder Jumper, 1x1.5mm, rounded Pads, 0.3mm gap, open")
 		(tags "solder jumper open")
-		(property "Reference" "JP1"
+		(property "Reference" "120Ω"
 			(at 0 -1.8 0)
 			(layer "F.SilkS")
 			(uuid "1c874ead-108f-4ea8-85b9-051d87df0eae")
@@ -8718,6 +8735,7 @@
 		(property "Reference" "U3"
 			(at 0 -4.5 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "662079c6-c8cb-407a-a937-56cb1e8b405e")
 			(effects
 				(font
@@ -9258,7 +9276,7 @@
 			(vias not_allowed)
 			(pads not_allowed)
 			(copperpour not_allowed)
-			(footprints not_allowed)
+			(footprints allowed)
 		)
 		(placement
 			(enabled no)
@@ -9302,7 +9320,7 @@
 		)
 		(polygon
 			(pts
-				(xy 82.825 97.84) (xy 97.575 97.84) (xy 97.575 107.84) (xy 82.825 107.84)
+				(xy 82.82 98.06) (xy 97.58 98.06) (xy 97.575 107.84) (xy 82.825 107.84)
 			)
 		)
 	)
