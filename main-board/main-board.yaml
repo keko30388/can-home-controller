@@ -17,16 +17,30 @@
 
 # Predvolené hodnoty – dajú sa prepísať v substitutions lokálneho súboru
 substitutions:
+  # VERZIA FIRMVÉRU HLAVNEJ DOSKY – pri každej zmene kódu zvýš a rovnaké
+  # číslo zapíš aj do súboru VERSION v koreni repozitára
+  fw_verzia: "1.0.0"
   node_timeout_ms: "180000"      # CAN uzol je "offline" po 3 min bez správy
   timezone: Europe/Bratislava
 
 esphome:
   min_version: 2026.8.0          # Ethernet + WiFi naraz, channel_colors pri LED
+  project:                       # HA ukáže verziu na stránke zariadenia pri "Firmware"
+    name: keko30388.can-home-controller
+    version: ${fw_verzia}
   on_boot:
-    priority: 600
-    then:
-      - pcf85063.read_time:      # po štarte zober čas z RTC (aj bez siete)
-          id: rtc_time
+    - priority: 600
+      then:
+        - pcf85063.read_time:    # po štarte zober čas z RTC (aj bez siete)
+            id: rtc_time
+    - priority: -100             # po štarte skontroluj verziu na GitHube
+      then:
+        - wait_until:
+            condition:
+              lambda: "return network::is_connected();"
+            timeout: 5min
+        - delay: 30s
+        - script.execute: skontroluj_verziu
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -242,6 +256,33 @@ rtttl:
 #  Skripty
 # ---------------------------------------------------------------------
 script:
+  # Stiahne súbor VERSION z GitHubu a zapíše ho do "Najnovšia verzia na GitHube"
+  - id: skontroluj_verziu
+    mode: single
+    then:
+      - http_request.get:
+          url: https://raw.githubusercontent.com/keko30388/can-home-controller/main/VERSION
+          capture_response: true
+          max_response_buffer_size: 64
+          on_response:
+            then:
+              - lambda: |-
+                  if (response->status_code != 200) {
+                    ESP_LOGW("verzia", "GitHub vratil HTTP %d", response->status_code);
+                    return;
+                  }
+                  std::string v = body;
+                  // odstráň medzery a koniec riadku
+                  while (!v.empty() && isspace((unsigned char) v.back())) v.pop_back();
+                  while (!v.empty() && isspace((unsigned char) v.front())) v.erase(0, 1);
+                  ESP_LOGI("verzia", "V doske: ${fw_verzia}, na GitHube: %s", v.c_str());
+                  if (id(verzia_github).state != v) id(verzia_github).publish_state(v);
+          on_error:
+            then:
+              - logger.log:
+                  level: WARN
+                  format: "Verziu z GitHubu sa nepodarilo stiahnuť (je doska na internete?)"
+
   # Siréna: kým je prepínač zapnutý, prehráva melódiu dookola
   - id: sirena_slucka
     mode: restart
@@ -280,6 +321,20 @@ script:
           }
 
 text_sensor:
+  - platform: template
+    name: "Verzia firmvéru"
+    icon: mdi:chip
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: 'return std::string("${fw_verzia}");'
+
+  - platform: template
+    name: "Najnovšia verzia na GitHube"
+    id: verzia_github
+    icon: mdi:github
+    entity_category: diagnostic
+    update_interval: never
+
   # Každé rozhranie má vlastnú IP – keď beží len jedno, druhé je "unknown"
   - platform: ethernet_info
     ip_address:
@@ -294,6 +349,13 @@ text_sensor:
       entity_category: diagnostic
 
 button:
+  - platform: template
+    name: "Skontrolovať aktualizáciu"
+    icon: mdi:cloud-sync
+    entity_category: diagnostic
+    on_press:
+      - script.execute: skontroluj_verziu
+
   - platform: restart
     name: "Reštart"
     entity_category: diagnostic
@@ -326,7 +388,28 @@ light:
     restore_mode: ALWAYS_OFF
     default_transition_length: 0s
 
+# ---------------------------------------------------------------------
+#  KONTROLA VERZIE – porovná verziu v doske so súborom VERSION na GitHube
+#  (doska potrebuje prístup na internet: raw.githubusercontent.com)
+# ---------------------------------------------------------------------
+http_request:
+  timeout: 15s
+  verify_ssl: true               # HTTPS certifikát GitHubu sa overuje
+
+binary_sensor:
+  - platform: template
+    name: "Aktualizácia dostupná"
+    device_class: update
+    entity_category: diagnostic
+    lambda: |-
+      if (!id(verzia_github).has_state() || id(verzia_github).state.empty()) return {};
+      return id(verzia_github).state != "${fw_verzia}";
+
 interval:
+  - interval: 6h                 # kontrola verzie na GitHube
+    then:
+      - script.execute: skontroluj_verziu
+
   - interval: 250ms
     then:
       - lambda: |-

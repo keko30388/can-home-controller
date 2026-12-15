@@ -108,6 +108,10 @@ Aktivitu na CAN zbernici ukazujú vlastné TX/RX LEDky dosky.
 | Siréna | switch | zapnutá = pípa dookola |
 | Pípnutie | button | jedno krátke pípnutie |
 | Lokálne ovládanie relé | switch (config) | zapína/vypína priame prepojenia tlačidlo → relé |
+| Verzia firmvéru | diagnostika | verzia kódu nahratá v doske (aj na stránke zariadenia pri „Firmware“) |
+| Najnovšia verzia na GitHube | diagnostika | obsah súboru `VERSION` z GitHubu, kontrola po štarte a každých 6 h |
+| Aktualizácia dostupná | diagnostika | *Áno*, keď sa verzia na GitHube líši od verzie v doske → klikni *Install* |
+| Skontrolovať aktualizáciu | button (diag.) | skontroluje GitHub hneď |
 | IP adresa Ethernet / WiFi, WiFi sieť, WiFi signál, Uptime, Reštart | diagnostika | |
 
 Každý **CAN uzol je v HA samostatné zariadenie** (sub-device) s názvom z `nazov`,
@@ -261,6 +265,7 @@ Pri každej zmene firmvéru uzla zvýš `fw_verzia` v [`uzol/uzol-zaklad.yaml`](
 | svetlo sa po stlačení zapne a hneď vypne | tlačidlo má aj `rele_tlX`, aj HA automatizáciu na `press`, nechaj len jedno |
 | relé modul sa v HA nedá zapnúť (prepínač skočí späť) | uzol neposlal potvrdenie `0x5NN`: je online? |
 | nedá sa nahrať firmvér do uzla | uzol má vypnutú WiFi: v HA stlač „Zapnúť WiFi na update“ a do 10 minút klikni *Install* |
+| „Najnovšia verzia na GitHube“ je prázdna | doska nemá internet (firewall / IoT VLAN), v logoch hľadaj `verzia` |
 | *Install* zlyhá s chybou kompilácie | nová verzia ESPHome mohla niečo zmeniť: prečítaj chybu, často ide o premenovanú voľbu (changelog ESPHome) |
 
 Logy: v ESPHome dashboarde pri zariadení *Logs*. Hlavná doska vypisuje každú prijatú CAN správu
@@ -285,6 +290,17 @@ Logy: v ESPHome dashboarde pri zariadení *Logs*. Hlavná doska vypisuje každú
 | **`secrets.yaml`** | súbor s heslami v ESPHome, nikdy nejde na GitHub |
 
 ## Verzie
+
+**Verzia firmvéru hlavnej dosky** je v `main-board/main-board.yaml` (`fw_verzia`) a rovnaké
+číslo je v súbore [`VERSION`](VERSION). Doska si `VERSION` z GitHubu sťahuje a v HA ukáže
+**Aktualizácia dostupná**, keď je na GitHube novšia verzia (potrebuje prístup na internet,
+`raw.githubusercontent.com`). Pri každej zmene kódu dosky treba zvýšiť **obe** čísla:
+
+- `x.y.Z` (patch) – oprava chyby
+- `x.Y.0` (minor) – nová funkcia
+- `X.0.0` (major) – zmena, ktorá vyžaduje úpravu lokálneho súboru v HA alebo firmvéru uzlov
+
+Verziu firmvéru uzlov určuje `fw_verzia` v `uzol/uzol-zaklad.yaml`, v HA je pri každom uzle ako *Firmware*.
 
 - ESPHome **2026.8.0** alebo novšie (Ethernet + WiFi naraz, `channel_colors`)
 - Hlavná doska: Waveshare ESP32-S3-ETH-8DI-8RO-C
@@ -311,6 +327,7 @@ can-home-controller/
 │   ├── uzol-zaklad.yaml     spoločný základ CAN uzla (CAN, heartbeat, WiFi na update)
 │   ├── priklad-uzol.yaml    vzor lokálneho súboru pre uzol
 │   └── casti/               tlačidlo, teplota SHT4x, PIR, relé
+├── VERSION                  aktuálna verzia firmvéru hlavnej dosky
 ├── CLAUDE.md                kontext pre AI asistenta (rozhodnutia, pasce, postup)
 ├── secrets.example.yaml     vzor secrets.yaml (bez skutočných hodnôt)
 ├── .gitignore

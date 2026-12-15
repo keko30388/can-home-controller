@@ -99,6 +99,10 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `uzo
 - **Nemeniť veci, o ktoré nežiadal**, bez opýtania (napr. nenahrádzať premenné, nemeniť
   predvolené hodnoty potichu). Navrhnúť, opýtať sa, potom spraviť.
 - Odkazy na produkty len zo **slovenských obchodov**.
+- **Pri každej zmene kódu hlavnej dosky zvýš `fw_verzia` v `main-board/main-board.yaml`
+  a rovnaké číslo zapíš do `VERSION`** (semver: patch oprava, minor funkcia, major
+  zmena vyžadujúca úpravu lokálnych súborov). Pri zmene firmvéru uzlov zvýš `fw_verzia`
+  v `uzol/uzol-zaklad.yaml`. Doska porovnáva svoju verziu s `VERSION` na GitHube.
 - Zmeny robiť priamo v repozitári, commit správy po slovensky, push na `main`.
   **README aktualizovať spolu s kódom** – má byť zrozumiteľné aj po 10 rokoch.
 - Pred pushom `git fetch` – v repozitári môže pracovať aj iný chat (napr. tester).
