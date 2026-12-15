@@ -16,3 +16,11 @@ secrets.yaml
 .idea/
 .DS_Store
 Thumbs.db
+
+# KiCad (zálohy, automatické ukladanie, zámky, lokálne nastavenia okien)
+*-backups/
+_autosave-*
+*.lck
+fp-info-cache
+~*.kicad_*
+*.kicad_prl
