@@ -16,6 +16,7 @@ nástenné vypínače a senzory sú na **CAN zbernici**. Všetko je v **ESPHome*
   odolný voči 24 V, napájanie 24 V, odnímateľné 3,5 mm svorkovnice. Navrhnutá
   v KiCade na osadenie v JLCPCB. Jedna univerzálna doska pre vypínač / teplotu / PIR /
   relé. GPIO sa vyberajú až pri zapájaní (sú voľné), preto sú piny vo `vars`.
+  CAN je na doske napevno: TX = GPIO7, RX = GPIO6. KiCad návrh je v `uzol/pcb/`.
 - **CAN tester** (`tester/`): PlatformIO, ESP32-S3 + CAN modul, posiela správy ako
   uzly, ovládaný z PC (web/USB). Vznikol v inom chate.
 - Konfigurácia sa nasadzuje v **5 rôznych inštaláciách HA**. Preto je spoločný kód
@@ -115,7 +116,6 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `uzo
   zapojený kábel, doska bežala na záložnej WiFi (to je správne správanie). Po zapojení
   overiť: LED zelená, v HA „IP adresa Ethernet“; ak nie: LED na RJ45, port/VLAN/DHCP,
   log `[C][ethernet]`.
-- CAN TX/RX piny dosky uzla treba doplniť podľa schémy (`can_tx_pin`, `can_rx_pin`).
 - Možné rozšírenia: viackanálový relé modul (bajt „kanál“ je pripravený), využitie
   vstupov DI1–8 (napr. senzor zatopenia), spätná väzba LED na vypínače, entita
   „naposledy videný“ pri uzloch.

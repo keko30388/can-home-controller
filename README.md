@@ -248,6 +248,7 @@ Piny sa vyberajú až pri zapájaní a zadávajú sa vo `vars` v lokálnom súbo
 Na hlavnej doske potom uzlu zodpovedá šablóna `can-vypinac.yaml` (tlačidlá + teplota a vlhkosť),
 `can-pir.yaml` alebo `can-rele.yaml`.
 
+Na doske uzla je CAN napevno na **GPIO7 (TX) a GPIO6 (RX)**, tie nepoužívaj na nič iné.
 Piny ESP32-C3, ktorým sa radšej vyhni: GPIO2, 8, 9 (strapping), GPIO18, 19 (USB), GPIO20, 21 (sériový port).
 
 Pri každej zmene firmvéru uzla zvýš `fw_verzia` v [`uzol/uzol-zaklad.yaml`](uzol/uzol-zaklad.yaml). Verzia sa potom zobrazí v HA.
