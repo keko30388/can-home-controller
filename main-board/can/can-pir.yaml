@@ -3,6 +3,13 @@
 #  Premenné (vars) z hlavného súboru:  uzol, nazov
 # =====================================================================
 
+# Každý uzol je v Home Assistante samostatné zariadenie (sub-device),
+# napojené na hlavnú dosku – entity uzla sú tak pekne pokope.
+esphome:
+  devices:
+    - id: uzol_${uzol}
+      name: "${nazov}"
+
 canbus:
   - id: !extend can_bus     # pridaj handler do existujúcej CAN zbernice z main-board.yaml
     on_frame:
@@ -17,12 +24,14 @@ canbus:
 
 binary_sensor:
   - platform: template
-    name: "${nazov} pohyb"
+    name: "Pohyb"
+    device_id: uzol_${uzol}
     id: pir_${uzol}
     device_class: motion
 
   - platform: template
-    name: "${nazov} CAN online"
+    name: "CAN online"
+    device_id: uzol_${uzol}
     device_class: connectivity
     entity_category: diagnostic
     lambda: |-

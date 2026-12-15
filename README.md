@@ -40,11 +40,18 @@ Aktivitu na CAN zbernici ukazujú vlastné TX/RX LEDky dosky.
 | Siréna | switch | zapnutá = pípa dookola |
 | Pípnutie | button | jedno krátke pípnutie |
 | Lokálne ovládanie relé | switch (config) | zapína/vypína priame prepojenia tlačidlo → relé |
-| `<názov> tlačidlá` | event | `tl1_klik`, `tl1_dvojklik`, `tl1_dlhe` … `tl4_dlhe` |
-| `<názov> teplota` | sensor | teplota z vypínača |
-| `<názov> pohyb` | binary_sensor | PIR |
-| `<názov> CAN online` | binary_sensor (diag.) | uzol sa ozval v posledných 3 min |
 | IP adresa, Uptime, Reštart | diagnostika | |
+
+Každý **CAN uzol je v HA samostatné zariadenie** (sub-device) s názvom z `nazov`,
+napojené na hlavnú dosku. Jeho entity sú pokope na jeho vlastnej stránke a
+zariadeniu môžeš v HA priradiť aj miestnosť.
+
+| Entita uzla | Typ | Popis |
+|---|---|---|
+| Tlačidlá | event | `tl1_klik`, `tl1_dvojklik`, `tl1_dlhe` … `tl4_dlhe` |
+| Teplota | sensor | teplota z vypínača |
+| Pohyb | binary_sensor | PIR |
+| CAN online | binary_sensor (diag.) | uzol sa ozval v posledných 3 min |
 
 Akcia `esphome.<device_name>_zahraj` s poľom `melodia` prehrá ľubovoľnú RTTTL melódiu, napr. `beep:d=16,o=5,b=200:c6`.
 

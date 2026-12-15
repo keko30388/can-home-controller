@@ -4,6 +4,13 @@
 #    uzol, nazov, rele_tl1, rele_tl2, rele_tl3, rele_tl4
 # =====================================================================
 
+# Každý uzol je v Home Assistante samostatné zariadenie (sub-device),
+# napojené na hlavnú dosku – entity uzla sú tak pekne pokope.
+esphome:
+  devices:
+    - id: uzol_${uzol}
+      name: "${nazov}"
+
 canbus:
   - id: !extend can_bus     # pridaj handler do existujúcej CAN zbernice z main-board.yaml
     on_frame:
@@ -39,7 +46,8 @@ canbus:
 
 event:
   - platform: template
-    name: "${nazov} tlačidlá"
+    name: "Tlačidlá"
+    device_id: uzol_${uzol}
     id: vypinac_${uzol}
     event_types:
       - tl1_klik
@@ -57,7 +65,8 @@ event:
 
 sensor:
   - platform: template
-    name: "${nazov} teplota"
+    name: "Teplota"
+    device_id: uzol_${uzol}
     id: teplota_${uzol}
     unit_of_measurement: "°C"
     device_class: temperature
@@ -67,7 +76,8 @@ sensor:
 
 binary_sensor:
   - platform: template
-    name: "${nazov} CAN online"
+    name: "CAN online"
+    device_id: uzol_${uzol}
     device_class: connectivity
     entity_category: diagnostic
     lambda: |-
