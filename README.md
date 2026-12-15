@@ -10,6 +10,58 @@ ESPHome konfigurácie pre smart domácnosť riadenú cez CAN zbernicu a Home Ass
 
 ---
 
+## Ako to celé funguje (prehľad)
+
+```
+                       Home Assistant
+                            ▲
+                            │ Ethernet (záloha: WiFi), ESPHome API
+                            │
+   ┌────────────────────────┴─────────────────────────┐
+   │  HLAVNÁ DOSKA v rozvádzači  (main-board)          │
+   │  Waveshare ESP32-S3-ETH-8DI-8RO-C                 │
+   │  8× relé → stropné svetlá                         │
+   └────────────────────────┬─────────────────────────┘
+                            │ CAN zbernica, 125 kbit/s, + napájanie 24 V
+        ┌───────────────────┼───────────────────┬───────────────┐
+        ▼                   ▼                   ▼               ▼
+   UZOL 1             UZOL 2              UZOL 5          UZOL 6
+   vypínač            vypínač             PIR             relé modul
+   (ESP32-C3)         (ESP32-C3)          (ESP32-C3)      (ESP32-C3)
+```
+
+- **Hlavná doska** je jediné zariadenie pripojené do Home Assistantu. Všetko z CAN uzlov
+  ide do HA cez ňu, každý uzol sa v HA ukáže ako samostatné zariadenie pod hlavnou doskou.
+- **Uzly** (vypínače, PIR, relé moduly) sú malé dosky s ESP32-C3 v krabiciach v stene.
+  S hlavnou doskou sa rozprávajú len cez **CAN**, káblom. WiFi majú len na nahranie nového firmvéru.
+- **Priame prepojenia** tlačidlo → relé bežia priamo v hlavnej doske, takže svetlá z vypínačov
+  fungujú aj keď HA, sieť alebo server nejde.
+
+**Príklad: stlačíš tlačidlo 1 na vypínači v spálni (uzol 1)**
+
+1. Uzol pošle na CAN správu `0x101` s dátami `[1, 1]` (tlačidlo 1, press).
+2. Hlavná doska správu chytí. Ak má tlačidlo nastavené `rele_tl1: 1`, prepne relé 1 a svetlo sa zapne.
+3. Zároveň pošle do HA udalosť `btn1_press` na zariadení „Spálňa“. Na tú môže reagovať automatizácia.
+
+**Príklad: v HA zapneš relé modul v kuchyni (uzol 6)**
+
+1. Hlavná doska pošle na CAN `0x406` s dátami `[1, 1]` (kanál 1, zapni).
+2. Uzol 6 zopne relé a odpovie `0x506` `[1, 1]` (skutočne zapnuté).
+3. Až podľa tejto odpovede sa prepínač v HA prepne. Keď uzol neodpovie, prepínač v HA sa vráti späť.
+
+**Kde je aká konfigurácia**
+
+| Čo | Kde | Kto to mení |
+|---|---|---|
+| spoločný kód (logika, piny dosky, CAN protokol) | tento GitHub repozitár | raz, platí pre všetky inštalácie |
+| zoznam uzlov, názvy, prepojenia na relé, WiFi | lokálny súbor v ESPHome v každom HA (vzor `priklad.yaml`) | v každom HA zvlášť |
+| heslá a kľúče | `secrets.yaml` v ESPHome v každom HA | nikdy nie na GitHube |
+
+**Ako sa nahrá zmena:** v ESPHome v HA klikneš na zariadení *Install*. ESPHome si stiahne
+aktuálny kód z GitHubu, skompiluje ho a nahrá do dosky cez sieť. Bez kliknutia sa nič nezmení.
+
+---
+
 ## main-board
 
 **Doska:** [Waveshare ESP32-S3-ETH-8DI-8RO-C](https://docs.waveshare.net/ESP32-S3-ETH-8DI-8RO-C/) (ESP32-S3-WROOM-1U-N16R8)
@@ -21,6 +73,20 @@ ESPHome konfigurácie pre smart domácnosť riadenú cez CAN zbernicu a Home Ass
 - **Siréna / bzučiak** s vlastnými melódiami (RTTTL)
 - **RTC hodiny**, takže čas platí aj bez siete
 - **Stavová RGB LED**
+
+### Hardvér hlavnej dosky (piny)
+
+| Funkcia | Čip | GPIO |
+|---|---|---|
+| Ethernet | W5500 (SPI) | CLK 15, MOSI 13, MISO 14, CS 16, INT 12 |
+| Relé 1–8 | TCA9554 (I2C, adresa 0x20) | I2C SDA 42, SCL 41, relé = piny expandéra 0–7 |
+| RTC hodiny | PCF85063 (I2C, adresa 0x51) | rovnaká I2C zbernica |
+| CAN | izolovaný transceiver (TWAI) | TX 17, RX 18 |
+| Bzučiak | pasívny | 46 (strapping pin, je to v poriadku) |
+| Stavová LED | WS2812 | 38 |
+| Vstupy DI1–DI8 | optočleny | 4–11 (zatiaľ nevyužité) |
+
+Napájanie dosky 7–36 V DC. CAN má na doske prepínateľný 120 Ω zakončovací odpor (jumper).
 
 ### Stavová LED
 
@@ -181,6 +247,48 @@ Na hlavnej doske potom uzlu zodpovedá šablóna `can-vypinac.yaml` (tlačidlá 
 Piny ESP32-C3, ktorým sa radšej vyhni: GPIO2, 8, 9 (strapping), GPIO18, 19 (USB), GPIO20, 21 (sériový port).
 
 Pri každej zmene firmvéru uzla zvýš `fw_verzia` v [`uzol/uzol-zaklad.yaml`](uzol/uzol-zaklad.yaml). Verzia sa potom zobrazí v HA.
+
+## Keď niečo nejde
+
+| Príznak | Čo skontrolovať |
+|---|---|
+| LED na hlavnej doske bliká červeno | nie je sieť: kábel, switch, WiFi heslo v `secrets.yaml` |
+| LED svieti modro | beží na záložnej WiFi, Ethernet nemá spojenie: kábel, port na switchi, VLAN/DHCP |
+| LED bliká zeleno alebo modro | sieť OK, ale HA sa nepripojil: beží HA? sedí API kľúč v `secrets.yaml`? |
+| uzol je v HA „CAN online: Odpojené“ | uzol sa 3 minúty neozval: napájanie 24 V, CAN káble (CANH/CANL), zakončovacie odpory 120 Ω na oboch koncoch vedenia (medzi CANH a CANL pri vypnutom napájaní ~60 Ω) |
+| žiadny uzol sa neozýva | hlavná doska: jumper 120 Ω, CAN rýchlosť musí byť všade 125 kbit/s; v logoch ESPHome hľadaj riadky `RX id=…` |
+| tlačidlo nič nespraví | sedí `uzol` v HA s číslom vo firmvéri uzla? v logoch hlavnej dosky musí byť `RX id=0x1NN` |
+| svetlo sa po stlačení zapne a hneď vypne | tlačidlo má aj `rele_tlX`, aj HA automatizáciu na `press`, nechaj len jedno |
+| relé modul sa v HA nedá zapnúť (prepínač skočí späť) | uzol neposlal potvrdenie `0x5NN`: je online? |
+| nedá sa nahrať firmvér do uzla | uzol má vypnutú WiFi: v HA stlač „Zapnúť WiFi na update“ a do 10 minút klikni *Install* |
+| *Install* zlyhá s chybou kompilácie | nová verzia ESPHome mohla niečo zmeniť: prečítaj chybu, často ide o premenovanú voľbu (changelog ESPHome) |
+
+Logy: v ESPHome dashboarde pri zariadení *Logs*. Hlavná doska vypisuje každú prijatú CAN správu
+(`RX id=0x101 uzol=1 dlzka=2`).
+
+## Slovník pojmov
+
+| Pojem | Význam |
+|---|---|
+| **CAN** | dvojvodičová zbernica (CANH, CANL) pôvodne z áut, odolná voči rušeniu, všetky zariadenia na jednom vedení |
+| **uzol** | jedno zariadenie na CAN zbernici (vypínač, PIR, relé modul) s číslom 1–15 |
+| **CAN ID** | číslo správy; tu `0xTNN` = typ správy T a číslo uzla NN |
+| **maska (`can_id_mask`)** | ktoré bity ID sa porovnávajú; `0x0FF` = len číslo uzla, `0x700` = len typ, `0` = všetko |
+| **heartbeat** | pravidelná správa „žijem“ (každú minútu) s verziou firmvéru |
+| **ESPHome** | systém, v ktorom je napísaný firmvér; konfigurácia je v YAML, kompiluje sa v HA |
+| **package (balík)** | kus konfigurácie načítaný z iného súboru, tu z GitHubu |
+| **`vars`** | hodnoty dosadené do balíka, napr. číslo uzla alebo pin |
+| **`!extend`** | rozšíri existujúci komponent namiesto vytvorenia nového (uzly pridávajú svoje handlery do jednej CAN zbernice) |
+| **sub-device** | zariadenie v HA, ktoré patrí pod iné; každý uzol je sub-device hlavnej dosky |
+| **OTA** | nahratie firmvéru cez sieť bez kábla |
+| **RTTTL** | textový zápis melódie pre bzučiak, napr. `beep:d=16,o=5,b=200:c6` |
+| **`secrets.yaml`** | súbor s heslami v ESPHome, nikdy nejde na GitHub |
+
+## Verzie
+
+- ESPHome **2026.8.0** alebo novšie (Ethernet + WiFi naraz, `channel_colors`)
+- Hlavná doska: Waveshare ESP32-S3-ETH-8DI-8RO-C
+- Uzly: vlastná doska s ESP32-C3-WROOM-02-N4, CAN transceiver, napájanie 24 V
 
 ## CAN tester
 
