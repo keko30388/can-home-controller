@@ -29,14 +29,14 @@ canbus:
                   ESP_LOGW("can", "${nazov}: neplatne tlacidlo=%u akcia=%u", btn, act);
                   return;
                 }
-                // priame prepojenie: KLIK -> relé (funguje aj bez HA)
+                // priame prepojenie: PRESS -> relé (funguje aj bez HA)
                 if (act == 1 && id(lokalne_ovladanie).state) {
                   const int rele[] = {0, ${rele_tl1}, ${rele_tl2}, ${rele_tl3}, ${rele_tl4}};
                   if (rele[btn] > 0) id(prepni_rele).execute(rele[btn]);
                 }
                 // udalosť do HA (všetky akcie)
-                static const char *akcie[] = {"", "klik", "dvojklik", "dlhe"};
-                id(vypinac_${uzol}).trigger("tl" + std::to_string(btn) + "_" + akcie[act]);
+                static const char *akcie[] = {"", "press", "double_press", "hold"};
+                id(vypinac_${uzol}).trigger("btn" + std::to_string(btn) + "_" + akcie[act]);
               }
 
               // ---- teplota (0x2NN) ----
@@ -57,18 +57,18 @@ event:
     device_id: uzol_${uzol}
     id: vypinac_${uzol}
     event_types:
-      - tl1_klik
-      - tl1_dvojklik
-      - tl1_dlhe
-      - tl2_klik
-      - tl2_dvojklik
-      - tl2_dlhe
-      - tl3_klik
-      - tl3_dvojklik
-      - tl3_dlhe
-      - tl4_klik
-      - tl4_dvojklik
-      - tl4_dlhe
+      - btn1_press
+      - btn1_double_press
+      - btn1_hold
+      - btn2_press
+      - btn2_double_press
+      - btn2_hold
+      - btn3_press
+      - btn3_double_press
+      - btn3_hold
+      - btn4_press
+      - btn4_double_press
+      - btn4_hold
 
 sensor:
   - platform: template

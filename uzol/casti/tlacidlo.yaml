@@ -2,7 +2,7 @@
 #  Časť uzla: TLAČIDLO (pridaj raz za každé tlačidlo)
 #  vars:  cislo (1–4), pin (napr. GPIO6)
 #  Tlačidlo spína pin proti GND, používa sa interný pull-up.
-#  Posiela 0x1NN [cislo, akcia]   akcia: 1 = klik, 2 = dvojklik, 3 = dlhé
+#  Posiela 0x1NN [cislo, akcia]   akcia: 1 = press, 2 = double_press, 3 = hold
 # =====================================================================
 
 binary_sensor:

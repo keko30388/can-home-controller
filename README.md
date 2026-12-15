@@ -50,7 +50,7 @@ zariadeniu môžeš v HA priradiť aj miestnosť.
 
 | Entita uzla | Typ | Popis |
 |---|---|---|
-| Tlačidlá | event | `tl1_klik`, `tl1_dvojklik`, `tl1_dlhe` … `tl4_dlhe` |
+| Tlačidlá | event | `btn1_press`, `btn1_double_press`, `btn1_hold` … `btn4_hold` |
 | Teplota | sensor | teplota z vypínača |
 | Pohyb | binary_sensor | PIR |
 | Relé | switch | relé modul na CAN, stav potvrdzuje uzol |
@@ -86,7 +86,7 @@ V lokálnom súbore v sekcii `packages:` skopíruj blok `vypinac_1`, `pir_5` ale
         vars:
           uzol: 2
           nazov: "Obývačka"
-          rele_tl1: 3      # klik na tlačidle 1 prepne relé 3
+          rele_tl1: 3      # press na tlačidle 1 prepne relé 3
           rele_tl2: 0      # 0 = len udalosť do HA
           rele_tl3: 0
           rele_tl4: 0
@@ -104,7 +104,7 @@ Entity v HA vzniknú len pre uzly uvedené v `packages:`.
 
 | ID | Typ | Dáta |
 |---|---|---|
-| `0x1NN` | tlačidlo | `[0]` číslo tlačidla 1–4, `[1]` akcia: 1 = klik, 2 = dvojklik, 3 = dlhé |
+| `0x1NN` | tlačidlo | `[0]` číslo tlačidla 1–4, `[1]` akcia: 1 = press, 2 = double_press, 3 = hold |
 | `0x2NN` | teplota | `[0..1]` int16 big-endian, °C × 100 (napr. 2150 = 21,50 °C) |
 | `0x3NN` | PIR | `[0]` 0 = kľud, 1 = pohyb |
 | `0x4NN` | príkaz pre relé modul (kontrolér → uzol) | `[0]` kanál (1), `[1]` 0 = vypni, 1 = zapni |
@@ -144,7 +144,7 @@ Piny sa vyberajú až pri zapájaní a zadávajú sa vo `vars` v lokálnom súbo
 
 | Časť | vars | Čo robí na CAN |
 |---|---|---|
-| [`tlacidlo.yaml`](uzol/casti/tlacidlo.yaml) | `cislo`, `pin` | pridaj raz za každé tlačidlo; posiela `0x1NN` klik / dvojklik / dlhé |
+| [`tlacidlo.yaml`](uzol/casti/tlacidlo.yaml) | `cislo`, `pin` | pridaj raz za každé tlačidlo; posiela `0x1NN` press / double_press / hold |
 | [`teplota-sht4x.yaml`](uzol/casti/teplota-sht4x.yaml) | `sda_pin`, `scl_pin` | posiela `0x2NN` každú minútu |
 | [`pir.yaml`](uzol/casti/pir.yaml) | `pin` | posiela `0x3NN` pri zmene a každú minútu |
 | [`rele.yaml`](uzol/casti/rele.yaml) | `pin` | prijíma `0x4NN`, hlási `0x5NN` pri zmene a každú minútu |
