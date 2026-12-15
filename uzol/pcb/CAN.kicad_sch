@@ -9849,7 +9849,7 @@
 				)
 			)
 		)
-		(property "Value" "120Ω"
+		(property "Value" "120R"
 			(at 213.36 35.56 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12700,24 +12700,6 @@
 		)
 	)
 	(group ""
-		(uuid "a8af37f8-1187-448a-ad9f-c5510a736f50")
-		(members "0831e1b4-e79a-4e6c-8e5a-52f2e9ddd4bc" "1931939d-247c-4402-ae93-053c4f0b9ee5"
-			"1992ccf3-a8dc-4e77-afdd-4fb882aae722" "1b607de6-6a58-4c6e-b5dc-59d62041a655"
-			"1b9e343d-49be-4f21-86f4-e29cc0dafb21" "2ba432b3-a935-45cd-98c9-a01226b0c5f5"
-			"35ca4e93-6d0f-470b-8c4a-a4532e42254b" "4da73195-eea2-463c-a019-59f18eb9859f"
-			"713d1441-acd2-4dbb-b958-61f6459e5cbb" "8b0ee7cd-ebe6-44f3-abdc-a6a31a0a61c7"
-			"93a32ab4-94be-48ec-808b-c1e0101d894f" "95376e29-71ae-49a8-b5c4-ed941260a736"
-			"9ddc1708-3766-47a2-a7d2-200034a58631" "abe5bf47-13f4-4b4f-86c3-5dcb025610ae"
-			"afe01280-70bd-407f-9996-3783191cfeb4" "afe5a226-f878-4bc8-b335-c8a48a354e85"
-			"b6b3a87c-070b-4ffb-829d-3efe3160ca5c" "d902d81c-54e3-4f99-9a57-9e2a9aace23f"
-			"da90c8c1-ad27-4972-a31d-02d0d5e0e843" "e1bba783-4aea-43d9-aff5-8ca164055be9"
-			"e365e300-08ca-4ee6-ac8e-705490190e10" "e63904db-ca42-4f59-bf05-71cd47efa802"
-			"e71a5d1a-a17a-49df-9343-e0d1f5f366c6" "ecfdb75d-e366-4ec3-9fcd-61578ea0b927"
-			"ef4ababd-74af-4002-8812-22969401bac0" "f451b7e5-a5fd-41d8-a6d4-42faa4f1fefb"
-			"f7b40330-cec3-4d03-9b62-be48fc710287"
-		)
-	)
-	(group ""
 		(uuid "d2f6ce70-7b75-4d6c-a280-c8305652991e")
 		(members "0d4406e3-6ca8-43c3-bb93-4926f285ffa0" "11be601e-928c-4218-a414-7cb244e50e5c"
 			"1627f1b5-1660-4b31-b2ab-950ff8794dfb" "19105a83-4e54-4040-a1f5-66619090a393"
@@ -12735,6 +12717,24 @@
 			"d13a70a6-57db-4d5a-a5fc-9d9dfa6717dd" "da695918-3d90-4a52-bd82-e988a895a85c"
 			"e2467982-6f33-44fe-bc39-4c2ea2585760" "fb05feb0-33ea-4556-a5d2-cb98fb508af7"
 			"fe58aff1-426f-4f1d-bacf-87e25da6eb17"
+		)
+	)
+	(group ""
+		(uuid "fcf35dc6-0f17-4efd-bc54-2821ab14bf48")
+		(members "0831e1b4-e79a-4e6c-8e5a-52f2e9ddd4bc" "1931939d-247c-4402-ae93-053c4f0b9ee5"
+			"1992ccf3-a8dc-4e77-afdd-4fb882aae722" "1b607de6-6a58-4c6e-b5dc-59d62041a655"
+			"1b9e343d-49be-4f21-86f4-e29cc0dafb21" "2ba432b3-a935-45cd-98c9-a01226b0c5f5"
+			"35ca4e93-6d0f-470b-8c4a-a4532e42254b" "4da73195-eea2-463c-a019-59f18eb9859f"
+			"713d1441-acd2-4dbb-b958-61f6459e5cbb" "8b0ee7cd-ebe6-44f3-abdc-a6a31a0a61c7"
+			"93a32ab4-94be-48ec-808b-c1e0101d894f" "95376e29-71ae-49a8-b5c4-ed941260a736"
+			"9ddc1708-3766-47a2-a7d2-200034a58631" "abe5bf47-13f4-4b4f-86c3-5dcb025610ae"
+			"afe01280-70bd-407f-9996-3783191cfeb4" "afe5a226-f878-4bc8-b335-c8a48a354e85"
+			"b6b3a87c-070b-4ffb-829d-3efe3160ca5c" "d902d81c-54e3-4f99-9a57-9e2a9aace23f"
+			"da90c8c1-ad27-4972-a31d-02d0d5e0e843" "e1bba783-4aea-43d9-aff5-8ca164055be9"
+			"e365e300-08ca-4ee6-ac8e-705490190e10" "e63904db-ca42-4f59-bf05-71cd47efa802"
+			"e71a5d1a-a17a-49df-9343-e0d1f5f366c6" "ecfdb75d-e366-4ec3-9fcd-61578ea0b927"
+			"ef4ababd-74af-4002-8812-22969401bac0" "f451b7e5-a5fd-41d8-a6d4-42faa4f1fefb"
+			"f7b40330-cec3-4d03-9b62-be48fc710287"
 		)
 	)
 	(sheet_instances
