@@ -7762,7 +7762,7 @@
 		(descr "SMD Solder Jumper, 1x1.5mm, rounded Pads, 0.3mm gap, open")
 		(tags "solder jumper open")
 		(property "Reference" "JP1"
-			(at 0 -1.8 0)
+			(at 0 0 0)
 			(layer "F.SilkS")
 			(uuid "1c874ead-108f-4ea8-85b9-051d87df0eae")
 			(effects
@@ -7796,15 +7796,14 @@
 				)
 			)
 		)
-		(property "Description" "Solder Jumper, 2-pole, open"
-			(at 0 0 0)
+		(property "Description" "120Ω"
+			(at -0.015 -1.775 0)
 			(unlocked yes)
-			(layer "F.Fab")
-			(hide yes)
+			(layer "F.SilkS")
 			(uuid "30bb9830-53c0-4cf4-902a-66a610b48270")
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -9011,17 +9010,6 @@
 				(xyz 0 0 0)
 			)
 		)
-	)
-	(gr_rect
-		(start 66.74 68.11)
-		(end 68.74 100.66)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(fill no)
-		(layer "Dwgs.User")
-		(uuid "f921b47f-c92f-4df9-ad0e-e393121456e1")
 	)
 	(gr_rect
 		(start 82.825 97.84)
