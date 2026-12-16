@@ -115,11 +115,12 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
 ## Otvorené veci
 
 - **Doska uzla (`node/pcb/`) – v1.0 je hotová, ešte neobjednaná.** 47 × 47 mm, 2 vrstvy, všetkých 39 dielov
-  navrchu, všetko spojené, ERC aj DRC 0 chýb (16. 12. 2026). Na spodku je verzia, dátum, `JLCJLCJLCJLC` a podpis.
+  navrchu, všetko spojené, ERC aj DRC 0 chýb (16. 12. 2026). Na spodku je verzia, dátum a podpis.
   **Čo ostáva:**
   1. Vygenerovať Gerbery + vŕtanie, BOM (Designator, Comment, Footprint, LCSC Part #) a CPL pre JLCPCB.
      J1, J2, J3 sa neosádzajú. V náhľade JLCPCB skontrolovať natočenie U1, U2, U3, U4, D1, D3.
-  2. Pri objednávke zvoliť umiestnenie čísla objednávky „Specify Position“ (text `JLCJLCJLCJLC`).
+  2. „Mark on PCB“ pri objednávke nechať na „Remove Mark“. Text `JLCJLCJLCJLC` do potlače **nedávať** –
+     JLCPCB číslo objednávky od mája 2026 netlačí a text by na doske ostal.
   3. Do objednávky pridať **zástrčku k CN1** (nie je v BOM): skrutková 15EDGK-3.5-04P-14-00A(H), **C7603432**,
      1 ks na dosku + rezerva. Pružinovú nie – v jednej dierke budú dva vodiče (zbernica ide z uzla na uzol).
   4. **Release na GitHube až pri objednaní**, keď sa už nič nebude meniť (tag napr. `node-pcb-v1.0`).
