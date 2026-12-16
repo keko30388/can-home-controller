@@ -116,6 +116,8 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
 
 - **Doska uzla (`node/pcb/`) – v1.0 je hotová, ešte neobjednaná.** 47 × 47 mm, 2 vrstvy, všetkých 39 dielov
   navrchu, všetko spojené, ERC aj DRC 0 chýb (16. 12. 2026). Na spodku je verzia, dátum a podpis.
+  Pri CN1 je v doske **výrez** 15,75 × 10,3 mm: zástrčka 15EDGK siaha ~3,3 mm pod povrch dosky, nad doskou by sa
+  nedala zasunúť. Výrez nezapĺňať; zástrčka trčí ~1,7 mm pod spodok dosky (v krabici nechať medzeru). Diery na skrutky nie sú.
   **Čo ostáva:**
   1. Vygenerovať Gerbery + vŕtanie, BOM (Designator, Comment, Footprint, LCSC Part #) a CPL pre JLCPCB.
      J1, J2, J3 sa neosádzajú. V náhľade JLCPCB skontrolovať natočenie U1, U2, U3, U4, D1, D3.
@@ -135,6 +137,7 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
   - Texty v potlači **vo footprinte** ráta do veľkosti dielu a `${REFERENCE}` číta doslova (10 mm široké) →
     na označenie používať pole Reference. Texty mimo footprintu nevidí.
   - Šírky treba zadať aj sieťam bez názvu: CN1→F1, F1→D1, U1→L1 (teraz 0,6 mm).
+  - Pri konektoroch vždy pozrieť výkres **zástrčky**, nielen svorky (výška a kam siaha oproti doske).
   - Označenie (Reference) nemeniť, inak nesedí so schémou. Description v schéme prepisuje text v doske.
 - Ethernet na hlavnej doske ešte nebol otestovaný – pri skúšaní na stole nebol
   zapojený kábel, doska bežala na záložnej WiFi (to je správne správanie). Po zapojení

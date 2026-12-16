@@ -260,7 +260,8 @@ ešte neobjednaná** (rozmiestnenie v KiCade, cesty z Quiltera, šírky a plocha
 
 Rozloženie dosky (47 × 47 mm, rohy zaoblené R8, všetky súčiastky hore):
 ESP32-C3-WROOM-02 je hore v strede, anténa pri hornom okraji a pod ňou je zakázaná meď (zóna `ANT`).
-Konektor CN1 je dole v strede, káble idú von spodným okrajom; zóna `Connector` drží miesto pre zástrčku.
+Konektor CN1 je dole v strede, káble idú von spodným okrajom. Pod ním je v doske výrez, do ktorého
+zapadne zástrčka (siaha nižšie ako povrch dosky, trčí asi 1,7 mm aj pod spodok – v krabici nechaj pod doskou 2–3 mm).
 J2 a J3 sú pri ľavom okraji, popisy pinov sú medzi pinmi a okrajom.
 
 - **Napájanie:** 24 V zo zbernice → poistka PTC + dióda proti prepólovaniu + TVS →
