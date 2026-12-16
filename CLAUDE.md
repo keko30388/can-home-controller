@@ -145,6 +145,10 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
   **Pred exportom Gerberov nezabudnúť pridať do potlače:** označenie verzie dosky a text `JLCJLCJLCJLC`
   (JLCPCB naň vytlačí číslo objednávky; pri objednávke zvoliť umiestnenie čísla „Specify Position“).
   Pridať až do dosky stiahnutej z Quiltera, ideálne na spodnú stranu (B.Silkscreen).
+  **Pri objednávke dosky nezabudnúť pridať aj zástrčku k CN1** (protikus, nie je v BOM): C7603432 (skrutková)
+  alebo C7603448 (pružinová), 1 ks na každú dosku + rezerva.
+  Stav 16. 12. 11:30: v Quilteri beží nový job len na cesty – všetkých 39 dielov vopred rozmiestnených
+  na vrchnej strane (vstupná doska: `~/Downloads/CAN-node-top-placed/` na Linuxe, v repozitári ešte nie je).
 - Ethernet na hlavnej doske ešte nebol otestovaný – pri skúšaní na stole nebol
   zapojený kábel, doska bežala na záložnej WiFi (to je správne správanie). Po zapojení
   overiť: LED zelená, v HA „IP adresa Ethernet“; ak nie: LED na RJ45, port/VLAN/DHCP,
