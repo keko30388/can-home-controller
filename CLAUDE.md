@@ -142,6 +142,9 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
   alebo 15EDGKNH-3.5-04P-14-00A(H) C7603448 (pružinová).
   BOM pre JLCPCB: stĺpce Designator, Comment, Footprint, LCSC Part # (Symbol Fields Table → Export
   alebo plugin Fabrication Toolkit); CPL až z finálnej dosky.
+  **Pred exportom Gerberov nezabudnúť pridať do potlače:** označenie verzie dosky a text `JLCJLCJLCJLC`
+  (JLCPCB naň vytlačí číslo objednávky; pri objednávke zvoliť umiestnenie čísla „Specify Position“).
+  Pridať až do dosky stiahnutej z Quiltera, ideálne na spodnú stranu (B.Silkscreen).
 - Ethernet na hlavnej doske ešte nebol otestovaný – pri skúšaní na stole nebol
   zapojený kábel, doska bežala na záložnej WiFi (to je správne správanie). Po zapojení
   overiť: LED zelená, v HA „IP adresa Ethernet“; ak nie: LED na RJ45, port/VLAN/DHCP,
