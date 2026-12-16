@@ -1,4 +1,6 @@
 (footprint "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL"
+		(version 20260206)
+		(generator "pcbnew")
 		(layer "F.Cu")
 		(property "Reference" "U2"
 			(at 0 -6.6 0)
