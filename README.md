@@ -275,7 +275,7 @@ J2 a J3 sú pri ľavom okraji, popisy pinov sú medzi pinmi a okrajom.
   - J3 napájanie senzorov (zhora): `1 = +3,3 V, 2 = +5 V, 3 = GND, 4 = GND`
 - **Tlačidlá:** SW1 = RESET, SW2 = BOOT (IO9).
 - **Knižnice** sú v projekte (`node/pcb/libs/`), takže projekt sa otvorí na hocijakom počítači.
-  Diely pre JLCPCB (LCSC čísla) sú v poli *LCSC* pri súčiastkach a v `CAN.csv`.
+  Diely pre JLCPCB (LCSC čísla) sú v poli *LCSC* pri súčiastkach a v `BOM.csv`.
 
 ## Keď niečo nejde
 

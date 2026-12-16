@@ -114,7 +114,7 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
 
 ## Otvorené veci
 
-- **Doska uzla (`node/pcb/`) – rozpracovaná.** Pevne umiestnené a zamknuté: U4 (hore, anténa pri okraji),
+- **Doska uzla (`node/pcb/`) – rozpracovaná.** Pevne umiestnené: U4 (hore, anténa pri okraji),
   CN1 (dole), J2/J3 (vľavo). Zvyšok rozmiestňuje a ťahá **Quilter** (job „CAN-node-v1“, spustený
   „Run Full Layout“ 16. 12. 2026). Nastavenia v Quilteri: stackup JLCPCB 2 vrstvy 6/6 mil, diferenciálne
   páry (CAN, USB) **zmazané** (inak job padne na chýbajúci impedančný profil), Floorplanner bez regiónov
@@ -132,8 +132,8 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
   **Rozhodnuté (16. 12.) – menšie diely:** D1, D3 SS34/SMA (C8678) → **B5819W SOD-123 (C8598, Basic)**;
   D2 SMBJ24CA/SMB (C113995) → **SMAJ24CA SMA (C113963)**; F1 1812 60 V (C269125) → **BSMD1206-020-30V
   1206 (C883118)**; D2 a F1 boli aj predtým Extended, takže bez príplatku. Pridaný PWR_FLAG na USB_5V.
-  Symboly stiahnuté cez easyeda2kicad do projektovej knižnice (commit a7b67cb), ale **schéma a doska
-  s výmenou ešte neboli pushnuté** – overiť `git status` na Linuxe (~/Documents/can-home-controller).
+  Symboly stiahnuté cez easyeda2kicad do projektovej knižnice (commit a7b67cb), schéma a doska
+  s výmenou sú pushnuté (pracovná kópia na Linuxe: ~/Documents/github/can-home-controller).
   Quilter job „CAN-node-v4“ (ešte so starými dielmi): 100 % routed, DRC OK, ale F1, D3 a 1–2 kondenzátory
   zospodu. Plán: nový job s menšími dielmi (1 vrstva, rozostup 0,254 mm, bez regiónov, bez diff. párov,
   šírky +24V/USB_5V 0,4, ostatné 0,5 mm). Ak ešte niečo ostane zospodu: stiahnuť výsledok, v KiCade

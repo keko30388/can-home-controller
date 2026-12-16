@@ -605,7 +605,7 @@
       "method": 0,
       "sort_order": 0
     },
-    "bom_export_filename": "CAN.csv",
+    "bom_export_filename": "BOM.csv",
     "bom_fmt_presets": [],
     "bom_fmt_settings": {
       "field_delimiter": ",",
@@ -648,7 +648,7 @@
           "group_by": true,
           "label": "Exclude from BOM",
           "name": "${EXCLUDE_FROM_BOM}",
-          "show": true
+          "show": false
         },
         {
           "group_by": true,
@@ -765,7 +765,7 @@
         "uuid": "02a4f041-6e70-464a-ac70-5693799238b6"
       }
     ],
-    "used_designators": "#FLG1-3,#PWR1-47,C1-16,CN1,D1-3,F1,J1-3,JP1,L1,R1-7,SW1-2,U1-2,U4",
+    "used_designators": "#FLG1-4,#PWR1-47,C1-16,CN1,D1-3,F1,J1-3,JP1,L1,R1-7,SW1-2,U1-2,U4",
     "variants": []
   },
   "sheets": [
