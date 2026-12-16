@@ -128,9 +128,20 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
   na spodnú stranu. Prepínač „single-sided“ (1 vrstva) je len preferencia; región cez celú dosku
   hlásil „no shape and side satisfies capacity…“ – v regióne boli aj pevné U4/CN1/J2/J3 a presahoval
   dosku; ďalší pokus: región len s neumiestnenými súčiastkami, celý vnútri dosky, rozostup 0,254 mm.
-  Plochou sa to zmestí (súčiastky ~410 mm², voľné ~1300 mm²). Zvažovaná výmena D1/D3 SS34 (SMA)
-  → B5819W (SOD-123, C8598, Basic); SMAJ24CA, PTC 1206 a AMS1117 SOT-89 sú Extended → nechané.
-  Doska má 47 × 47 mm.
+  Plochou sa to zmestí (súčiastky ~410 mm², voľné ~1300 mm²). Doska má 47 × 47 mm.
+  **Rozhodnuté (16. 12.) – menšie diely:** D1, D3 SS34/SMA (C8678) → **B5819W SOD-123 (C8598, Basic)**;
+  D2 SMBJ24CA/SMB (C113995) → **SMAJ24CA SMA (C113963)**; F1 1812 60 V (C269125) → **BSMD1206-020-30V
+  1206 (C883118)**; D2 a F1 boli aj predtým Extended, takže bez príplatku. Pridaný PWR_FLAG na USB_5V.
+  Symboly stiahnuté cez easyeda2kicad do projektovej knižnice (commit a7b67cb), ale **schéma a doska
+  s výmenou ešte neboli pushnuté** – overiť `git status` na Linuxe (~/Documents/can-home-controller).
+  Quilter job „CAN-node-v4“ (ešte so starými dielmi): 100 % routed, DRC OK, ale F1, D3 a 1–2 kondenzátory
+  zospodu. Plán: nový job s menšími dielmi (1 vrstva, rozostup 0,254 mm, bez regiónov, bez diff. párov,
+  šírky +24V/USB_5V 0,4, ostatné 0,5 mm). Ak ešte niečo ostane zospodu: stiahnuť výsledok, v KiCade
+  preklopiť na vrch (F), zamknúť všetko a v Quilteri nechať len routing.
+  Zástrčka k CN1 sa kupuje zvlášť (nie cez BOM JLCPCB): 15EDGK-3.5-04P-14-00A(H) C7603432 (skrutková)
+  alebo 15EDGKNH-3.5-04P-14-00A(H) C7603448 (pružinová).
+  BOM pre JLCPCB: stĺpce Designator, Comment, Footprint, LCSC Part # (Symbol Fields Table → Export
+  alebo plugin Fabrication Toolkit); CPL až z finálnej dosky.
 - Ethernet na hlavnej doske ešte nebol otestovaný – pri skúšaní na stole nebol
   zapojený kábel, doska bežala na záložnej WiFi (to je správne správanie). Po zapojení
   overiť: LED zelená, v HA „IP adresa Ethernet“; ak nie: LED na RJ45, port/VLAN/DHCP,
