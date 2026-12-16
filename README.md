@@ -262,6 +262,7 @@ Rozloženie dosky (47 × 47 mm, rohy zaoblené R8, všetky súčiastky hore):
 ESP32-C3-WROOM-02 je hore v strede, anténa pri hornom okraji a pod ňou je zakázaná meď (zóna `ANT`).
 Konektor CN1 je dole v strede, káble idú von spodným okrajom. Pod ním je v doske výrez, do ktorého
 zapadne zástrčka (siaha nižšie ako povrch dosky, trčí asi 1,7 mm aj pod spodok – v krabici nechaj pod doskou 2–3 mm).
+Dve diery na skrutky M3 (3,2 mm), merané od ľavého dolného rohu: 42,125 × 43,05 mm a 3,325 × 5,1 mm (tu hlava skrutky max. 5,5 mm, bez podložky).
 J2 a J3 sú pri ľavom okraji, popisy pinov sú medzi pinmi a okrajom.
 
 - **Napájanie:** 24 V zo zbernice → poistka PTC + dióda proti prepólovaniu + TVS →

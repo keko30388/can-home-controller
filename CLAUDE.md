@@ -117,11 +117,14 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
 - **Doska uzla (`node/pcb/`) – v1.0 je hotová, ešte neobjednaná.** 47 × 47 mm, 2 vrstvy, všetkých 39 dielov
   navrchu, všetko spojené, ERC aj DRC 0 chýb (16. 12. 2026). Na spodku je verzia, dátum a podpis.
   Pri CN1 je v doske **výrez** 15,75 × 10,3 mm: zástrčka 15EDGK siaha ~3,3 mm pod povrch dosky, nad doskou by sa
-  nedala zasunúť. Výrez nezapĺňať; zástrčka trčí ~1,7 mm pod spodok dosky (v krabici nechať medzeru). Diery na skrutky nie sú.
+  nedala zasunúť. Výrez nezapĺňať; zástrčka trčí ~1,7 mm pod spodok dosky (v krabici nechať medzeru). 
+  **Diery M3** (3,2 mm, len v doske, nie v schéme) od ľavého dolného rohu obrysu: H1 42,125 × 43,05 mm, H2 3,325 × 5,1 mm;
+  pri H2 hlava max. 5,5 mm bez podložky (vedľa je D1).
   **Čo ostáva:**
   1. Vygenerovať Gerbery + vŕtanie, BOM (Designator, Comment, Footprint, LCSC Part #) a CPL pre JLCPCB.
      J1, J2, J3 sa neosádzajú. V náhľade JLCPCB skontrolovať natočenie U1, U2, U3, U4, D1, D3.
-  2. „Mark on PCB“ pri objednávke nechať na „Remove Mark“. Text `JLCJLCJLCJLC` do potlače **nedávať** –
+  2. Povrch **LeadFree HASL** (predvolené OSP blokuje Economic osádzanie), Economic, vrchná strana, Tooling holes „Added by JLCPCB“.
+     „Mark on PCB“ pri objednávke nechať na „Remove Mark“. Text `JLCJLCJLCJLC` do potlače **nedávať** –
      JLCPCB číslo objednávky od mája 2026 netlačí a text by na doske ostal.
   3. Do objednávky pridať **zástrčku k CN1** (nie je v BOM): skrutková 15EDGK-3.5-04P-14-00A(H), **C7603432**,
      1 ks na dosku + rezerva. Pružinovú nie – v jednej dierke budú dva vodiče (zbernica ide z uzla na uzol).
