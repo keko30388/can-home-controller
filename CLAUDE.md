@@ -114,23 +114,21 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
 
 ## Otvorené veci
 
-- **Doska uzla (`node/pcb/`) – v1.0 je hotová, ešte neobjednaná.** 47 × 47 mm, 2 vrstvy, všetkých 39 dielov
+- **Doska uzla (`node/pcb/`) – v1.0 OBJEDNANÁ 16. 12. 2026 (JLCPCB, 5 ks osadených).** 47 × 47 mm, 2 vrstvy, všetkých 39 dielov
   navrchu, všetko spojené, ERC aj DRC 0 chýb (16. 12. 2026). Na spodku je verzia, dátum a podpis.
   Pri CN1 je v doske **výrez** 15,75 × 10,3 mm: zástrčka 15EDGK siaha ~3,3 mm pod povrch dosky, nad doskou by sa
   nedala zasunúť. Výrez nezapĺňať; zástrčka trčí ~1,7 mm pod spodok dosky (v krabici nechať medzeru). 
   **Diery M3** (3,2 mm, len v doske, nie v schéme) od ľavého dolného rohu obrysu: H1 42,125 × 43,05 mm, H2 3,325 × 5,1 mm;
   pri H2 hlava max. 5,5 mm bez podložky (vedľa je D1).
-  **Čo ostáva:**
-  1. Vygenerovať Gerbery + vŕtanie, BOM (Designator, Comment, Footprint, LCSC Part #) a CPL pre JLCPCB.
-     J1, J2, J3 sa neosádzajú. V náhľade JLCPCB skontrolovať natočenie U1, U2, U3, U4, D1, D3.
-  2. Povrch **LeadFree HASL** (predvolené OSP blokuje Economic osádzanie), Economic, vrchná strana, Tooling holes „Added by JLCPCB“.
-     „Mark on PCB“ pri objednávke nechať na „Remove Mark“. Text `JLCJLCJLCJLC` do potlače **nedávať** –
-     JLCPCB číslo objednávky od mája 2026 netlačí a text by na doske ostal.
-  3. Do objednávky pridať **zástrčku k CN1** (nie je v BOM): skrutková 15EDGK-3.5-04P-14-00A(H), **C7603432**,
-     1 ks na dosku + rezerva. Pružinovú nie – v jednej dierke budú dva vodiče (zbernica ide z uzla na uzol).
-  4. **Release na GitHube až pri objednaní**, keď sa už nič nebude meniť (tag napr. `node-pcb-v1.0`).
-     Prílohy musia byť presne tie súbory, ktoré sa nahrali do JLCPCB (Gerber zip, BOM, CPL), a tag musí ukazovať
-     na commit, z ktorého vznikli. Po release túto verziu nemeniť; každá ďalšia zmena = nová verzia aj v potlači.
+  Release `node-pcb-v1.0` (commit `264bea6`) obsahuje presne tie súbory, ktoré išli do výroby. **Verziu 1.0 už nemeniť**,
+  každá ďalšia zmena = v1.1 aj v potlači na doske.
+  **Ďalej:** po doručení otestovať, až potom objednať väčšiu sériu (20–30 ks): 1. napájanie (4,9 V a 3,3 V),
+  2. firmvér cez USB a WiFi, 3. CAN s hlavnou doskou a viacerými uzlami, 4. zástrčka vo výreze a krabička, 5. tlačidlá,
+  SHT4x, PIR, deň behu. Relé nedávať na GPIO21 (výpisy pri štarte).
+  **Zástrčky k CN1 (zvlášť):** skrutková 15EDGK-3.5-04P-14-00A(H) – LCSC C7603432, TME 15EDGK-3.5/4P. Pružinová 1×4 je
+  15EDGKN-3.5-04P (TME, max. 1 mm², rozmery neoverené). **Nesedia:** 15EDGKNH (dva rady), 15EDGKNM (uška).
+  **Nová objednávka v JLCPCB:** povrch LeadFree HASL (predvolené OSP blokuje Economic), Economic, vrchná strana, Tooling
+  holes „Added by JLCPCB“, Mark on PCB „Remove Mark“ (text `JLCJLCJLCJLC` sa už nepoužíva).
 - **Poznámky k doske a Quilteru (na ďalšiu verziu):**
   - DRC: `kicad-cli pcb drc --schematic-parity` (na Windows `S:\softwares\KiCad\bin\kicad-cli.exe`).
   - Quilter: stackup JLCPCB 2 vrstvy 6/6 mil (preto sú pravidlá projektu 0,15 mm), diferenciálne páry zmazať
