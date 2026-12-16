@@ -129,6 +129,10 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
   15EDGKN-3.5-04P (TME, max. 1 mm², rozmery neoverené). **Nesedia:** 15EDGKNH (dva rady), 15EDGKNM (uška).
   **Nová objednávka v JLCPCB:** povrch LeadFree HASL (predvolené OSP blokuje Economic), Economic, vrchná strana, Tooling
   holes „Added by JLCPCB“, Mark on PCB „Remove Mark“ (text `JLCJLCJLCJLC` sa už nepoužíva).
+- **Nápady na dosku uzla v1.1 (nerozhodnuté, robiť až po teste v1.0 a všetko naraz):**
+  - JP1 (zakončenie 120 Ω) bez spájkovačky – namiesto spájkovacej prepojky buď pin header 2,54 mm s jumperom
+    (nápad majiteľa; 3-pinový, aby sa dal jumper odložiť), alebo nízky SMD DIP prepínač s 1 pozíciou (vie ho osadiť
+    JLCPCB). Pred výberom overiť výšku v krabici. Do potlače pridať `120R ON/OFF`.
 - **Poznámky k doske a Quilteru (na ďalšiu verziu):**
   - DRC: `kicad-cli pcb drc --schematic-parity` (na Windows `S:\softwares\KiCad\bin\kicad-cli.exe`).
   - Quilter: stackup JLCPCB 2 vrstvy 6/6 mil (preto sú pravidlá projektu 0,15 mm), diferenciálne páry zmazať
