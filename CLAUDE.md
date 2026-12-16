@@ -114,41 +114,27 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
 
 ## Otvorené veci
 
-- **Doska uzla (`node/pcb/`) – rozpracovaná.** Pevne umiestnené: U4 (hore, anténa pri okraji),
-  CN1 (dole), J2/J3 (vľavo). Zvyšok rozmiestňuje a ťahá **Quilter** (job „CAN-node-v1“, spustený
-  „Run Full Layout“ 16. 12. 2026). Nastavenia v Quilteri: stackup JLCPCB 2 vrstvy 6/6 mil, diferenciálne
-  páry (CAN, USB) **zmazané** (inak job padne na chýbajúci impedančný profil), Floorplanner bez regiónov
-  (s regiónmi hlásil „No floorplan satisfies all hard constraints“), šírky ciest +24V 0,4 / +5V 0,5 /
-  +3.3V 0,5 / GND 0,5 / USB_5V 0,4 mm. Quilter nevidí texty v potlači – popisy pinov J2/J3 sú preto pri
-  okraji; popisy CN1/J1 sú vo footprinte (hýbu sa so súčiastkou). Označenie (Reference) v doske nemeniť,
-  inak nesedí so schémou – na popis použiť text. DRC sa dá spustiť cez `kicad-cli pcb drc --schematic-parity`
-  (na Windows `S:\softwares\KiCad\bin\kicad-cli.exe`). Ďalej: skontrolovať výsledok Quiltera (anténa,
-  tlačidlá dostupné, všetko na vrchnej strane), DRC, potom Gerber/BOM/CPL pre JLCPCB.
-  Stav 16. 12.: prvý Full Layout (snapshot 8, 100 % spojené, DRC v Quilteri OK) dal časť súčiastok
-  na spodnú stranu. Prepínač „single-sided“ (1 vrstva) je len preferencia; región cez celú dosku
-  hlásil „no shape and side satisfies capacity…“ – v regióne boli aj pevné U4/CN1/J2/J3 a presahoval
-  dosku; ďalší pokus: región len s neumiestnenými súčiastkami, celý vnútri dosky, rozostup 0,254 mm.
-  Plochou sa to zmestí (súčiastky ~410 mm², voľné ~1300 mm²). Doska má 47 × 47 mm.
-  **Rozhodnuté (16. 12.) – menšie diely:** D1, D3 SS34/SMA (C8678) → **B5819W SOD-123 (C8598, Basic)**;
-  D2 SMBJ24CA/SMB (C113995) → **SMAJ24CA SMA (C113963)**; F1 1812 60 V (C269125) → **BSMD1206-020-30V
-  1206 (C883118)**; D2 a F1 boli aj predtým Extended, takže bez príplatku. Pridaný PWR_FLAG na USB_5V.
-  Symboly stiahnuté cez easyeda2kicad do projektovej knižnice (commit a7b67cb), schéma a doska
-  s výmenou sú pushnuté (pracovná kópia na Linuxe: ~/Documents/github/can-home-controller).
-  Quilter job „CAN-node-v4“ (ešte so starými dielmi): 100 % routed, DRC OK, ale F1, D3 a 1–2 kondenzátory
-  zospodu. Plán: nový job s menšími dielmi (1 vrstva, rozostup 0,254 mm, bez regiónov, bez diff. párov,
-  šírky +24V/USB_5V 0,4, ostatné 0,5 mm). Ak ešte niečo ostane zospodu: stiahnuť výsledok, v KiCade
-  preklopiť na vrch (F), zamknúť všetko a v Quilteri nechať len routing.
-  Zástrčka k CN1 sa kupuje zvlášť (nie cez BOM JLCPCB): 15EDGK-3.5-04P-14-00A(H) C7603432 (skrutková)
-  alebo 15EDGKNH-3.5-04P-14-00A(H) C7603448 (pružinová).
-  BOM pre JLCPCB: stĺpce Designator, Comment, Footprint, LCSC Part # (Symbol Fields Table → Export
-  alebo plugin Fabrication Toolkit); CPL až z finálnej dosky.
-  **Pred exportom Gerberov nezabudnúť pridať do potlače:** označenie verzie dosky a text `JLCJLCJLCJLC`
-  (JLCPCB naň vytlačí číslo objednávky; pri objednávke zvoliť umiestnenie čísla „Specify Position“).
-  Pridať až do dosky stiahnutej z Quiltera, ideálne na spodnú stranu (B.Silkscreen).
-  **Pri objednávke dosky nezabudnúť pridať aj zástrčku k CN1** (protikus, nie je v BOM): C7603432 (skrutková)
-  alebo C7603448 (pružinová), 1 ks na každú dosku + rezerva.
-  Stav 16. 12. 11:30: v Quilteri beží nový job len na cesty – všetkých 39 dielov vopred rozmiestnených
-  na vrchnej strane (vstupná doska: `~/Downloads/CAN-node-top-placed/` na Linuxe, v repozitári ešte nie je).
+- **Doska uzla (`node/pcb/`) – v1.0 je hotová, ešte neobjednaná.** 47 × 47 mm, 2 vrstvy, všetkých 39 dielov
+  navrchu, všetko spojené, ERC aj DRC 0 chýb (16. 12. 2026). Na spodku je verzia, dátum, `JLCJLCJLCJLC` a podpis.
+  **Čo ostáva:**
+  1. Vygenerovať Gerbery + vŕtanie, BOM (Designator, Comment, Footprint, LCSC Part #) a CPL pre JLCPCB.
+     J1, J2, J3 sa neosádzajú. V náhľade JLCPCB skontrolovať natočenie U1, U2, U3, U4, D1, D3.
+  2. Pri objednávke zvoliť umiestnenie čísla objednávky „Specify Position“ (text `JLCJLCJLCJLC`).
+  3. Do objednávky pridať **zástrčku k CN1** (nie je v BOM): skrutková 15EDGK-3.5-04P-14-00A(H), **C7603432**,
+     1 ks na dosku + rezerva. Pružinovú nie – v jednej dierke budú dva vodiče (zbernica ide z uzla na uzol).
+  4. **Release na GitHube až pri objednaní**, keď sa už nič nebude meniť (tag napr. `node-pcb-v1.0`).
+     Prílohy musia byť presne tie súbory, ktoré sa nahrali do JLCPCB (Gerber zip, BOM, CPL), a tag musí ukazovať
+     na commit, z ktorého vznikli. Po release túto verziu nemeniť; každá ďalšia zmena = nová verzia aj v potlači.
+- **Poznámky k doske a Quilteru (na ďalšiu verziu):**
+  - DRC: `kicad-cli pcb drc --schematic-parity` (na Windows `S:\softwares\KiCad\bin\kicad-cli.exe`).
+  - Quilter: stackup JLCPCB 2 vrstvy 6/6 mil (preto sú pravidlá projektu 0,15 mm), diferenciálne páry zmazať
+    (inak padne na impedančný profil), bez regiónov, rozostup 0,254 mm.
+  - „Single-sided“ je len filter, diely aj tak dá naspodok. Spoľahlivé je rozmiestniť všetko v KiCade vnútri
+    obrysu a nechať Quilter robiť len cesty (diely vnútri obrysu nehýbe, zámok netreba).
+  - Texty v potlači **vo footprinte** ráta do veľkosti dielu a `${REFERENCE}` číta doslova (10 mm široké) →
+    na označenie používať pole Reference. Texty mimo footprintu nevidí.
+  - Šírky treba zadať aj sieťam bez názvu: CN1→F1, F1→D1, U1→L1 (teraz 0,6 mm).
+  - Označenie (Reference) nemeniť, inak nesedí so schémou. Description v schéme prepisuje text v doske.
 - Ethernet na hlavnej doske ešte nebol otestovaný – pri skúšaní na stole nebol
   zapojený kábel, doska bežala na záložnej WiFi (to je správne správanie). Po zapojení
   overiť: LED zelená, v HA „IP adresa Ethernet“; ak nie: LED na RJ45, port/VLAN/DHCP,

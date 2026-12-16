@@ -255,8 +255,8 @@ Pri každej zmene firmvéru uzla zvýš `fw_version` v [`node/node-base.yaml`](n
 
 ### Doska uzla (KiCad)
 
-Návrh dosky je v [`node/pcb/`](node/pcb/) (KiCad 10, otvor `CAN.kicad_pro`). Stav: **rozpracovaná**
-(schéma hotová, pevné diely umiestnené, zvyšok rozmiestňuje a ťahá Quilter).
+Návrh dosky je v [`node/pcb/`](node/pcb/) (KiCad 10, otvor `CAN.kicad_pro`). Stav: **v1.0 hotová,
+ešte neobjednaná** (rozmiestnenie v KiCade, cesty z Quiltera, šírky a plocha GND doladené v KiCade).
 
 Rozloženie dosky (47 × 47 mm, rohy zaoblené R8, všetky súčiastky hore):
 ESP32-C3-WROOM-02 je hore v strede, anténa pri hornom okraji a pod ňou je zakázaná meď (zóna `ANT`).
