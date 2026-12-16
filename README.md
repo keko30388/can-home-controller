@@ -258,7 +258,7 @@ Pri každej zmene firmvéru uzla zvýš `fw_version` v [`node/node-base.yaml`](n
 Návrh dosky je v [`node/pcb/`](node/pcb/) (KiCad 10, otvor `CAN.kicad_pro`). Stav: **rozpracovaná**
 (schéma hotová, pevné diely umiestnené, zvyšok rozmiestňuje a ťahá Quilter).
 
-Rozloženie dosky (45 × 45 mm, zaoblené rohy, všetky súčiastky hore):
+Rozloženie dosky (47 × 47 mm, rohy zaoblené R8, všetky súčiastky hore):
 ESP32-C3-WROOM-02 je hore v strede, anténa pri hornom okraji a pod ňou je zakázaná meď (zóna `ANT`).
 Konektor CN1 je dole v strede, káble idú von spodným okrajom; zóna `Connector` drží miesto pre zástrčku.
 J2 a J3 sú pri ľavom okraji, popisy pinov sú medzi pinmi a okrajom.

@@ -124,6 +124,13 @@ Pri zmene protokolu treba upraviť: šablóny v `main-board/can/`, časti v `nod
   inak nesedí so schémou – na popis použiť text. DRC sa dá spustiť cez `kicad-cli pcb drc --schematic-parity`
   (na Windows `S:\softwares\KiCad\bin\kicad-cli.exe`). Ďalej: skontrolovať výsledok Quiltera (anténa,
   tlačidlá dostupné, všetko na vrchnej strane), DRC, potom Gerber/BOM/CPL pre JLCPCB.
+  Stav 16. 12.: prvý Full Layout (snapshot 8, 100 % spojené, DRC v Quilteri OK) dal časť súčiastok
+  na spodnú stranu. Prepínač „single-sided“ (1 vrstva) je len preferencia; región cez celú dosku
+  hlásil „no shape and side satisfies capacity…“ – v regióne boli aj pevné U4/CN1/J2/J3 a presahoval
+  dosku; ďalší pokus: región len s neumiestnenými súčiastkami, celý vnútri dosky, rozostup 0,254 mm.
+  Plochou sa to zmestí (súčiastky ~410 mm², voľné ~1300 mm²). Zvažovaná výmena D1/D3 SS34 (SMA)
+  → B5819W (SOD-123, C8598, Basic); SMAJ24CA, PTC 1206 a AMS1117 SOT-89 sú Extended → nechané.
+  Doska má 47 × 47 mm.
 - Ethernet na hlavnej doske ešte nebol otestovaný – pri skúšaní na stole nebol
   zapojený kábel, doska bežala na záložnej WiFi (to je správne správanie). Po zapojení
   overiť: LED zelená, v HA „IP adresa Ethernet“; ak nie: LED na RJ45, port/VLAN/DHCP,
