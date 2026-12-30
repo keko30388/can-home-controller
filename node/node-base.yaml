@@ -18,7 +18,7 @@
 
 substitutions:
   # Verzia firmvéru uzla [major, minor, patch] – zvýš pri každej zmene
-  fw_version: "2, 0, 1"
+  fw_version: "2, 1, 0"
   wifi_always_on: "false"         # "true" = WiFi stále zapnutá (ladenie)
   wifi_minutes_default: "10"
   # CAN piny sú na doske uzla (node/pcb) napevno, v lokálnom súbore sa nezadávajú

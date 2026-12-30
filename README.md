@@ -241,6 +241,7 @@ Piny sa vyberajú až pri zapájaní a zadávajú sa vo `vars` v lokálnom súbo
 | Časť | vars | Čo robí na CAN |
 |---|---|---|
 | [`button.yaml`](node/parts/button.yaml) | `number`, `pin` | pridaj raz za každé tlačidlo; posiela `0x1NN` press / double_press / hold |
+| [`rocker.yaml`](node/parts/rocker.yaml) | `number`, `pin` | klasický kolískový vypínač namiesto tlačidla; každé prepnutie (hore aj dole) pošle `0x1NN` press, po štarte uzla nič |
 | [`temperature-sht4x.yaml`](node/parts/temperature-sht4x.yaml) | `sda_pin`, `scl_pin` | posiela `0x2NN` s teplotou a vlhkosťou každú minútu |
 | [`pir.yaml`](node/parts/pir.yaml) | `pin` | posiela `0x3NN` pri zmene a každú minútu |
 | [`relay.yaml`](node/parts/relay.yaml) | `pin` | prijíma `0x4NN`, hlási `0x5NN` pri zmene a každú minútu |
@@ -388,7 +389,7 @@ can-home-controller/
 ├── node/
 │   ├── node-base.yaml           spoločný základ CAN uzla (CAN, heartbeat, WiFi na update)
 │   ├── example-node.yaml        vzor lokálneho súboru pre uzol
-│   ├── parts/                   tlačidlo, teplota SHT4x, PIR, relé
+│   ├── parts/                   tlačidlo, kolískový vypínač, teplota SHT4x, PIR, relé
 │   └── pcb/                     KiCad návrh dosky uzla (schéma, doska, knižnice)
 ├── VERSION                      aktuálna verzia firmvéru hlavnej dosky
 ├── CLAUDE.md                    kontext pre AI asistenta (rozhodnutia, pasce, postup)

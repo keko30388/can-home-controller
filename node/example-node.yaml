@@ -5,6 +5,8 @@
 #
 #  Uzol sa skladá z ČASTÍ (node/parts/). Pridáš len tie, ktoré má:
 #    button.yaml         – raz za každé tlačidlo (vars: number, pin)
+#    rocker.yaml         – raz za každý kolískový vypínač (vars: number, pin);
+#                          každé prepnutie = press
 #    temperature-sht4x.yaml – teplotný senzor SHT4x (vars: sda_pin, scl_pin)
 #    pir.yaml            – PIR senzor (vars: pin)
 #    relay.yaml          – relé (vars: pin)

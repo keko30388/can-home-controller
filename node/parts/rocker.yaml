@@ -1,0 +1,32 @@
+# =====================================================================
+#  Časť uzla: KOLÍSKOVÝ (klasický) VYPÍNAČ – pridaj raz za každú kolísku
+#  vars:  number (1–4), pin (napr. GPIO3)
+#  Vypínač spína pin proti GND, používa sa interný pull-up.
+#  Kolíska ostáva v polohe, preto KAŽDÉ prepnutie (hore aj dole) pošle
+#  0x1NN [number, 1] = press. Hlavná doska to berie ako obyčajné stlačenie
+#  a relé prepne. double_press a hold kolískový vypínač nevie.
+#  Na hlavnej doske sa netreba nič meniť – správa je rovnaká ako z tlačidla.
+# =====================================================================
+
+binary_sensor:
+  - platform: gpio
+    id: rocker_${number}
+    name: "Kolíska ${number}"
+    internal: true                 # uzol nie je v HA, stav ide len na CAN
+    pin:
+      number: ${pin}
+      mode:
+        input: true
+        pullup: true
+      inverted: true               # zopnuté = pin na GND = ON
+    filters:
+      - delayed_on_off: 50ms       # odrušenie zákmitov kontaktu
+    on_state:
+      # pri štarte uzla sa len zistí poloha, nič sa neposiela (inak by sa
+      # po výpadku prúdu prepli všetky svetlá)
+      - if:
+          condition:
+            lambda: 'return millis() > 3000;'
+          then:
+            - lambda: |-
+                id(can_bus).send_data(0x100 + ${node}, false, false, {${number}, 1});
