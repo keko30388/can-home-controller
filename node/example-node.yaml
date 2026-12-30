@@ -17,9 +17,11 @@
 substitutions:
   node: "1"                    # ✏️ číslo uzla 1–15 (rovnaké ako na hlavnej doske)
   device_name: node-1          # ✏️ hostname, napr. node-bedroom
-  wifi_always_on: "true"          # ✏️ "true" počas ladenia, "false" vo finále
-  can_tx_pin: GPIO7            # napevno na doske uzla (node/pcb), nemeň
-  can_rx_pin: GPIO6            # napevno na doske uzla (node/pcb), nemeň
+  # ✏️ WiFi uzla (slúži len na update firmvéru a logy, ovládanie ide cez CAN):
+  #   "true"  = WiFi stále zapnutá – na ladenie, PIR, relé modul
+  #   "false" = WiFi vypnutá; zapne ju tlačidlo „Zapnúť WiFi na update“ v HA na 10 min
+  #             (WiFi ohrieva ESP a skresľuje teplotu vo vypínači)
+  wifi_always_on: "true"
 
 packages:
   base:

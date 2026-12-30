@@ -18,9 +18,12 @@
 
 substitutions:
   # Verzia firmvéru uzla [major, minor, patch] – zvýš pri každej zmene
-  fw_version: "2, 0, 0"
+  fw_version: "2, 0, 1"
   wifi_always_on: "false"         # "true" = WiFi stále zapnutá (ladenie)
   wifi_minutes_default: "10"
+  # CAN piny sú na doske uzla (node/pcb) napevno, v lokálnom súbore sa nezadávajú
+  can_tx_pin: GPIO7
+  can_rx_pin: GPIO6
 
 esphome:
   min_version: 2026.8.0
